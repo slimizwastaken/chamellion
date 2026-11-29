@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeApp } from "./helpers.js";
+import { makeApp, seedPack } from "./helpers.js";
 import { getVerifiedPack } from "../src/game.js";
 import { judgeAnswer, computeJudgment } from "../src/pipeline.js";
 import { buildIndex } from "../src/fuzzy.js";
 import { normalize } from "../src/normalize.js";
+import { storePack, seedReferenceVerdicts } from "../src/admin.js";
 
 function context(overrides = {}, questionIndex = 0) {
   const { db, config, gateway } = makeApp(overrides);
@@ -105,8 +106,8 @@ test("null-canonical verdicts are cached and stable across repeats", async () =>
   const first = await judge(c, "spider", "r1");
   const second = await judge(c, "spider", "r2");
   assert.equal(second.judge_source, "unmatched_cache");
-  assert.equal(second.calls.clef, 0);
-  assert.equal(second.calls.minicpm, 1);
+  // The unmatched cache is now probed before the gate, so a repeat is free.
+  assert.deepEqual(second.calls, { d3_flash: 0, clef: 0, minicpm: 0 });
   assert.equal(second.disposition, first.disposition);
   assert.equal(second.tier, first.tier);
 });
@@ -128,7 +129,7 @@ test("manual override takes precedence over the judgment cache", async () => {
 test("judge version change invalidates the judgment cache", async () => {
   const c = context();
   await judge(c, "gibbon", "r1");
-  c.config.judgeVersion = "judge-3";
+  c.config.judgeVersion = "judge-4";
   const v = await judge(c, "gibbon", "r2");
   assert.equal(v.calls.d3_flash, 0);
   assert.equal(v.calls.clef, 1);
@@ -187,4 +188,112 @@ test("computeJudgment rounds down to the lower contested tier", () => {
   );
   assert.equal(judgment.borderline, true);
   assert.equal(judgment.tier, "Squirrel");
+});
+
+// A pack whose q0 carries a reference dataset with off-ladder names.
+function refsPack() {
+  const pack = seedPack();
+  pack.pack_id = "refs-001";
+  pack.status = "verified";
+  const prompt = pack.prompts.find((p) => p.question_index === 0);
+  prompt.reference_answers = {
+    Groundhog: ["refgh1", "refgh2", "refgh3", "refgh4"],
+    Peacock: ["refpk1", "refpk2", "refpk3", "refpk4"],
+    Squirrel: ["refsq1", "refsq2", "refsq3", "refsq4"],
+    Sloth: ["refsl1", "refsl2", "refsl3", "refsl4"],
+    Tarsier: ["refta1", "refta2", "refta3", "refta4"],
+  };
+  return { pack, prompt };
+}
+
+function judgeRefs(db, config, gateway, pack, prompt, answer, roundId = "r1") {
+  return judgeAnswer({
+    db,
+    config,
+    gateway,
+    pack,
+    prompt,
+    rawAnswer: answer,
+    roundId,
+    index: buildIndex(prompt, normalize),
+  });
+}
+
+test("storing a pack with a reference dataset seeds one verdict per reference name", () => {
+  const { db, config } = makeApp();
+  const { pack } = refsPack();
+  const stored = storePack(db, pack, config);
+  assert.equal(stored.ok, true, JSON.stringify(stored.errors));
+  const count = Number(
+    db
+      .prepare("SELECT COUNT(*) AS c FROM unmatched_judgment_cache WHERE pack_id = ? AND question_index = 0")
+      .get("refs-001").c,
+  );
+  assert.equal(count, 20);
+});
+
+test("a reference-only answer returns its exact band with zero model calls", async () => {
+  const { db, config, gateway } = makeApp();
+  const { pack, prompt } = refsPack();
+  storePack(db, pack, config);
+  const v = await judgeRefs(db, config, gateway, pack, prompt, "refgh1");
+  assert.equal(v.disposition, "valid");
+  assert.equal(v.tier, "Groundhog");
+  assert.equal(v.points, 10);
+  assert.equal(v.judge_source, "unmatched_cache");
+  assert.deepEqual(v.calls, { d3_flash: 0, clef: 0, minicpm: 0 });
+});
+
+test("a reference answer is served even when d3 would vote irrelevant", async () => {
+  const { db, config, gateway } = makeApp();
+  const { pack, prompt } = refsPack();
+  storePack(db, pack, config);
+  gateway.d3Flash = async () => ({ relevant: false, candidate_id: null, choice: "none_of_these", confidence: 0.9 });
+  const v = await judgeRefs(db, config, gateway, pack, prompt, "refta1");
+  assert.equal(v.disposition, "valid");
+  assert.equal(v.tier, "Tarsier");
+  assert.equal(v.calls.d3_flash, 0);
+});
+
+test("a reference name that is also a ladder canonical still resolves through the ladder path", async () => {
+  const { db, config, gateway } = makeApp();
+  const { pack, prompt } = refsPack();
+  const groundhog = prompt.ladder.find((e) => e.tier === "Groundhog");
+  prompt.reference_answers.Groundhog[0] = groundhog.canonical;
+  storePack(db, pack, config);
+  const v = await judgeRefs(db, config, gateway, pack, prompt, groundhog.canonical);
+  assert.equal(v.canonical_id, groundhog.canonical_id);
+  assert.notEqual(v.judge_source, "unmatched_cache");
+});
+
+test("re-seeding never overwrites a live-judged cache row", () => {
+  const { db, config } = makeApp();
+  const { pack } = refsPack();
+  storePack(db, pack, config);
+  db.prepare(
+    "UPDATE unmatched_judgment_cache SET tier = 'Sloth' WHERE pack_id = ? AND question_index = 0 AND normalized_input = 'refgh1'",
+  ).run("refs-001");
+  seedReferenceVerdicts(db, config);
+  const row = db
+    .prepare(
+      "SELECT tier FROM unmatched_judgment_cache WHERE pack_id = ? AND question_index = 0 AND normalized_input = 'refgh1'",
+    )
+    .get("refs-001");
+  assert.equal(row.tier, "Sloth");
+});
+
+test("a judge version bump re-seeds references under the new version", () => {
+  const { db, config } = makeApp();
+  const { pack } = refsPack();
+  storePack(db, pack, config);
+  config.judgeVersion = "judge-9";
+  seedReferenceVerdicts(db, config);
+  const count = Number(
+    db
+      .prepare(
+        "SELECT COUNT(*) AS c FROM unmatched_judgment_cache WHERE pack_id = ? AND question_index = 0 AND judge_version LIKE 'judge-9%'",
+      )
+      .get("refs-001").c,
+  );
+  assert.equal(count, 20);
 });

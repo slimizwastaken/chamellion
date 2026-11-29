@@ -10,6 +10,10 @@ export const TIERS = [
   "One in a Chamellion",
 ];
 
+// The five non-crown bands. Reference datasets calibrate these; the crown tier
+// is anchored by the crown pick and crown ladder entries, so it has no band.
+export const REFERENCE_TIERS = TIERS.filter((t) => t !== "One in a Chamellion");
+
 export const TIER_POINTS = {
   Groundhog: 10,
   Peacock: 15,

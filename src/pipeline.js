@@ -1,13 +1,13 @@
 import { normalize } from "./normalize.js";
 import { rankCandidates } from "./fuzzy.js";
 import { TIERS, isTier, lowerTier, pointsForTier } from "./tiers.js";
-import { exemplarsForPrompt } from "./pack.js";
+import { exemplarsForPrompt, referencesForPrompt } from "./pack.js";
 
 function resolutionVersionFor(config, pack) {
   return `${config.resolutionVersion}:${pack.schema_version}:${pack.prompt_version}`;
 }
 
-function judgeVersionFor(config, pack) {
+export function judgeVersionFor(config, pack) {
   return `${config.judgeVersion}:${pack.prompt_version}`;
 }
 
@@ -181,6 +181,30 @@ export async function judgeAnswer({ db, config, gateway, pack, prompt, rawAnswer
       resolutionSource = "stale_resolution";
     }
   } else if (norm) {
+    // 1b. Reference-seeded (and previously judged) unmatched verdicts are
+    //     probed BEFORE the d3 gate: a reference answer must never be vetoed
+    //     as irrelevant. Ladder exacts keep the ladder path (resolution cache
+    //     / d3 / judgment), so overrides and canonical ids still apply.
+    const isLadderExact = index.entities.some((entity) => entity.forms.includes(norm));
+    if (!isLadderExact) {
+      const seeded = getUnmatched(db, pack.pack_id, questionIndex, norm, judgeVersion);
+      if (seeded) {
+        track();
+        const valid = Boolean(seeded.valid);
+        const tier = valid && isTier(seeded.tier) ? seeded.tier : null;
+        return result(valid ? "valid" : "invalid", {
+          resolution_source: "unmatched_cache",
+          judge_source: "unmatched_cache",
+          tier,
+          points: pointsForTier(tier),
+          borderline: Boolean(seeded.borderline),
+          probabilities: JSON.parse(seeded.probabilities_json),
+          calls,
+          message: valid ? "Climb!" : "Not quite!",
+        });
+      }
+    }
+
     // 2. Fuzzy proposes the five-candidate ballot; d3-flash disposes.
     const candidates = rankCandidates(index, norm, 5);
     const d3 = await gateway.d3Flash({
@@ -312,6 +336,7 @@ export async function judgeAnswer({ db, config, gateway, pack, prompt, rawAnswer
       normalized_answer: norm,
       prompt,
       exemplars: exemplarsForPrompt(pack, prompt),
+      reference_answers: referencesForPrompt(pack, prompt),
     });
     judgment = computeJudgment(clef, config);
     judgeSource = "clef";

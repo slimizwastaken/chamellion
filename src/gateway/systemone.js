@@ -8,20 +8,23 @@
 //   answers:   { [id]: { type: "noul", noul: number, probabilities?: { yes, no } } |
 //                       { type: "choice", choice: string, probabilities: { [option]: number } } }
 
-import { TIERS } from "../tiers.js";
+import { TIERS, REFERENCE_TIERS } from "../tiers.js";
 
 export function estimateTokens(text) {
   // Cheap, deterministic upper-ish estimate: ~4 characters per token.
   return Math.ceil(String(text).length / 4);
 }
 
-// Build Clef's state. The prompt rules and the answer line are never trimmed;
-// exemplars are trimmed first (3 -> 2 -> 1 -> 0 per tier) until the state fits
-// the token budget. Clef must see the answer it is judging -- without the
-// answer line validity and tier collapse to per-prompt constants.
+// Build Clef's state. The prompt rules and the answer line are never trimmed.
+// Under the token budget, the reference dataset degrades first (per band
+// 10 -> 6 -> 3 -> omitted), then exemplars (3 -> 2 -> 1 -> 0). Clef must see
+// the answer it is judging -- without the answer line validity and tier
+// collapse to per-prompt constants. With no references the state is identical
+// to the pre-reference builder.
 export function buildClefState({
   prompt,
   exemplars,
+  references,
   tokenLimit,
   log,
   normalizedAnswer,
@@ -42,23 +45,60 @@ export function buildClefState({
       : `Answer: ${asAnswered}`;
 
   const tiers = Object.keys(exemplars || {});
-  for (let keep = 3; keep >= 0; keep -= 1) {
-    const exemplarBlock = tiers
-      .map((tier) => `${tier}: ${(exemplars[tier] || []).slice(0, keep).join(", ")}`)
-      .join("\n");
-    const state =
-      keep === 0
-        ? `${rulesBlock}\n${answerLine}`
-        : `${rulesBlock}\n${answerLine}\n\nTier exemplars:\n${exemplarBlock}`;
+  const hasReferences = references && typeof references === "object" && !Array.isArray(references);
+
+  const buildState = (refKeep, exKeep) => {
+    let state = `${rulesBlock}\n${answerLine}`;
+    if (exKeep > 0) {
+      const exemplarBlock = tiers
+        .map((tier) => `${tier}: ${(exemplars[tier] || []).slice(0, exKeep).join(", ")}`)
+        .join("\n");
+      state += `\n\nTier exemplars:\n${exemplarBlock}`;
+    }
+    if (hasReferences && refKeep > 0) {
+      const referenceBlock = REFERENCE_TIERS
+        .map((tier) => `${tier}: ${(references[tier] || []).slice(0, refKeep).join(", ")}`)
+        .join("\n");
+      state += `\n\nReference answers by tier (calibration only):\n${referenceBlock}`;
+    }
+    return state;
+  };
+
+  // References degrade first, all the way out, before exemplars drop below 3.
+  const levels = hasReferences
+    ? [[10, 3], [6, 3], [3, 3], [0, 3], [0, 2], [0, 1], [0, 0]]
+    : [[0, 3], [0, 2], [0, 1], [0, 0]];
+
+  for (let i = 0; i < levels.length; i += 1) {
+    const [refKeep, exKeep] = levels[i];
+    const state = buildState(refKeep, exKeep);
     const tokens = estimateTokens(state);
-    if (tokens <= tokenLimit || keep === 0) {
-      if (log) log({ stage: "clef", state_tokens: tokens, exemplars_per_tier: keep, token_limit: tokenLimit });
-      return { state, exemplars_per_tier: keep, state_tokens: tokens };
+    if (tokens <= tokenLimit || i === levels.length - 1) {
+      if (log) {
+        log({
+          stage: "clef",
+          state_tokens: tokens,
+          exemplars_per_tier: exKeep,
+          references_per_tier: refKeep,
+          token_limit: tokenLimit,
+        });
+      }
+      return {
+        state,
+        exemplars_per_tier: exKeep,
+        references_per_tier: refKeep,
+        state_tokens: tokens,
+      };
     }
   }
   // Unreachable, but keeps the contract explicit.
   const fallback = `${rulesBlock}\n${answerLine}`;
-  return { state: fallback, exemplars_per_tier: 0, state_tokens: estimateTokens(fallback) };
+  return {
+    state: fallback,
+    exemplars_per_tier: 0,
+    references_per_tier: 0,
+    state_tokens: estimateTokens(fallback),
+  };
 }
 
 export function buildD3State({ prompt, normalizedAnswer, candidates }) {

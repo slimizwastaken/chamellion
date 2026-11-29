@@ -144,6 +144,7 @@ export function createLiveGateway(config, logger = console) {
     const { state } = buildClefState({
       prompt: req.prompt,
       exemplars: req.exemplars,
+      references: req.reference_answers,
       tokenLimit: config.stateTokenLimit,
       log: logState,
       normalizedAnswer: req.normalized_answer,

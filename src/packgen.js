@@ -24,6 +24,7 @@ export function buildPackgenPrompts() {
     "Each prompt object must have: text, bracket_rules, rules, tips, a ladder covering all six tiers with canonical, canonical_id, aliases and a one-line trivia per entry, exemplars with exactly three ladder answers per tier, and one_in_a_chamellion referencing one of that prompt's ladder entries with a rationale.",
     "The ladder MUST contain at least 3 entries in EVERY tier (18 or more entries total).",
     "After writing the ladder, choose the exemplars by copying canonical names from the ladder you just wrote: exactly 3 per tier, each copied from that tier's ladder entries. Never put a name in exemplars that is not in the ladder.",
+    "Also emit reference_answers: an object with exactly the five non-crown tiers (Groundhog, Peacock, Squirrel, Sloth, Tarsier). Each value is an array of 10 canonical names in descending familiarity order (10 is the target). Names may be off-ladder, but a name must not sit in a different tier than the ladder entry it matches, and no name may appear in two bands.",
     "Output must be valid JSON. Inside string values (trivia, rationale, tips), do not use double-quote characters — use single quotes instead. No trailing commas. No comments.",
     "PACK SCHEMA:",
     PACK_SCHEMA_SPEC,
@@ -33,6 +34,7 @@ export function buildPackgenPrompts() {
 
   const verifierSystemPrompt = [
     "You verify a Chamellion pack. Report schema violations as specific, itemized errors, one per violation, naming the exact path (for example prompts[2].ladder). Reply with strict JSON {ok: boolean, errors: string[], notes: string[]}.",
+    "Check reference_answers when present: exactly the five non-crown bands, 4 to 10 names each (10 is the target), no name in two bands, and no name contradicting the ladder's tier for any shared name.",
     "PACK SCHEMA:",
     PACK_SCHEMA_SPEC,
   ].join("\n\n");
@@ -48,6 +50,7 @@ export function buildPromptUserPrompt(questionIndex, theme) {
     "Every ladder entry must be a living organism or a part of one (fruit, leaf, flower).",
     "The ladder MUST contain at least 3 entries in EVERY tier (18 or more entries total).",
     "After writing the ladder, choose the exemplars by copying canonical names from the ladder you just wrote: exactly 3 per tier, each copied from that tier's ladder entries. Never put a name in exemplars that is not in the ladder.",
+    "Also emit reference_answers: an object with exactly the five non-crown tiers (Groundhog, Peacock, Squirrel, Sloth, Tarsier), each an array of 10 canonical names in descending familiarity order (10 is the target). Names may be off-ladder; a name must not contradict the ladder's tier for any shared name, and no name may appear in two bands.",
     "Output must be valid JSON. Inside string values (trivia, rationale, tips), do not use double-quote characters — use single quotes instead. No trailing commas. No comments.",
     "Return only that single prompt JSON object.",
   ].join(" ");

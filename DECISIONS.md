@@ -441,3 +441,59 @@ the answer resolves to that canonical and the verdict comes from Clef; the
 same veto with no exact match → still invalid at the gate, zero Clef and
 MiniCPM calls. Together with the Clef fix this restores the q1 acceptance
 cases (chaga/moss → valid).
+
+## Production fix — reference dataset for Clef (judge-3, 2026-11-29)
+
+**Why.** Clef calibrated from only 3 exemplars per tier and tiered
+under-confidently in live play. Packs may now carry a per-prompt
+`reference_answers` dataset: canonical names banded by the five non-crown
+tiers, 10 per band for Groundhog/Peacock/Squirrel/Sloth/Tarsier (fewer only
+where a domain honestly cannot fill the band; the Jupiter prompt has 4
+Groundhog references). A reference name need not be a ladder entry, so
+off-ladder answers are judged against a real familiarity distribution. The
+dataset does double duty: it calibrates Clef, and every reference is seeded
+into the verdict cache so a player who gives one gets an instant,
+deterministic author-band verdict.
+
+**Validation (`src/pack.js`).** When present, `reference_answers` must be an
+object with exactly the five non-crown tier keys, each an array of 4–10
+non-empty strings. Within a prompt a normalized reference may not collide with
+a ladder entry of a different tier, nor appear in two bands; same-tier overlap
+with a ladder canonical is allowed. Absent is valid, so seed-001 and live-001
+are unchanged.
+
+**Calibration (`buildClefState`).** The state gains a
+`Reference answers by tier (calibration only):` block after the exemplars.
+Under the token budget, references degrade first (per band 10 → 6 → 3 →
+omitted), then exemplars (3 → 2 → 1 → 0); the `Answer:` line is never trimmed.
+With no references the produced state is byte-identical to judge-2. References
+are calibration only: they never enter d3's ballot and are not resolution
+candidates.
+
+**Cache semantics (`src/admin.js`, `src/pipeline.js`).** On store (admin
+upload and the seed loader) and on an idempotent boot pass over every verified
+pack, each reference name is inserted into the existing
+`unmatched_judgment_cache` as an author judgment — `valid = true`, `tier` =
+its band, `borderline = false`, `probabilities_json = {"<band>": 1}` — keyed by
+`(pack_id, question_index, normalized name, judgeVersionFor(config, pack))`,
+INSERT-or-ignore so a live-judged row is never overwritten. The pipeline probes
+that cache right after the resolution-cache step and before the d3 gate, so a
+reference answer can never be vetoed as irrelevant. Ladder exacts are excluded
+from the early probe and keep the ladder path (resolution cache / d3 /
+judgment), so canonical ids and overrides still apply. Manual overrides key on
+`canonical_id` and therefore do not apply to reference-only answers — an
+accepted limitation: their band comes from the pack author. Matching is
+exact-after-normalization; surface variants fall through to the normal pipeline
+where the dataset still calibrates Clef.
+
+**Version.** `judgeVersion` default bumped `judge-2` → `judge-3`; judge-2
+verdicts were computed without references. `resolutionVersion` is untouched.
+
+**Tests.** Validator accept/reject cases (missing band, 3-name, 11-name,
+cross-tier collision, duplicate band, same-tier overlap, absent field); state
+builder (reference block, answer-only difference, references trimmed before
+exemplars drop below 3, tightest budget keeps the answer, no-dataset state
+byte-identical); cache seeding (one row per reference, zero-call reference
+verdict, d3-irrelevant reference still valid, ladder-canonical keeps the ladder
+path, re-seed never overwrites, judge bump re-seeds). The `pack-muse-001.json`
+fixture validates and seeds 344 rows.

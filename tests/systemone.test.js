@@ -117,6 +117,100 @@ test("the answer line survives the tightest token budget (exemplars trimmed to 0
   assert.doesNotMatch(state, /Tier exemplars:/);
 });
 
+const CLEF_REFS = {
+  Groundhog: Array.from({ length: 10 }, (_, i) => `gh${i}`),
+  Peacock: Array.from({ length: 10 }, (_, i) => `pk${i}`),
+  Squirrel: Array.from({ length: 10 }, (_, i) => `sq${i}`),
+  Sloth: Array.from({ length: 10 }, (_, i) => `sl${i}`),
+  Tarsier: Array.from({ length: 10 }, (_, i) => `ta${i}`),
+};
+
+test("buildClefState includes the reference block with all five bands", () => {
+  const { state } = buildClefState({
+    prompt: CLEF_PROMPT,
+    exemplars: CLEF_EXEMPLARS,
+    references: CLEF_REFS,
+    tokenLimit: 32768,
+    normalizedAnswer: "tiger",
+  });
+  assert.match(state, /Reference answers by tier \(calibration only\):/);
+  for (const tier of ["Groundhog", "Peacock", "Squirrel", "Sloth", "Tarsier"]) {
+    assert.match(state, new RegExp(`^${tier}: .*\\b${CLEF_REFS[tier][9]}\\b`, "m"));
+  }
+  const refSection = state.split("Reference answers by tier (calibration only):")[1];
+  assert.doesNotMatch(refSection, /One in a Chamellion:/);
+});
+
+test("two answers to the same prompt differ only in the Answer line", () => {
+  const base = {
+    prompt: CLEF_PROMPT,
+    exemplars: CLEF_EXEMPLARS,
+    references: CLEF_REFS,
+    tokenLimit: 32768,
+  };
+  const a = buildClefState({ ...base, normalizedAnswer: "tiger" }).state;
+  const b = buildClefState({ ...base, normalizedAnswer: "binturong" }).state;
+  assert.notEqual(a, b);
+  const strip = (s) => s.replace(/^Answer:.*$/m, "Answer: <x>");
+  assert.equal(strip(a), strip(b));
+});
+
+test("references are fully trimmed before exemplars drop below three", () => {
+  // Size of the state with references omitted and exemplars at 3.
+  const noRefs = buildClefState({
+    prompt: CLEF_PROMPT,
+    exemplars: CLEF_EXEMPLARS,
+    tokenLimit: 1e9,
+    normalizedAnswer: "tiger",
+  });
+  const trimmed = buildClefState({
+    prompt: CLEF_PROMPT,
+    exemplars: CLEF_EXEMPLARS,
+    references: CLEF_REFS,
+    tokenLimit: noRefs.state_tokens,
+    normalizedAnswer: "tiger",
+  });
+  assert.equal(trimmed.references_per_tier, 0);
+  assert.equal(trimmed.exemplars_per_tier, 3);
+  assert.doesNotMatch(trimmed.state, /Reference answers by tier/);
+  assert.match(trimmed.state, /Tier exemplars:/);
+});
+
+test("the tightest budget keeps the answer and drops both references and exemplars", () => {
+  const { state, references_per_tier, exemplars_per_tier } = buildClefState({
+    prompt: CLEF_PROMPT,
+    exemplars: CLEF_EXEMPLARS,
+    references: CLEF_REFS,
+    tokenLimit: 1,
+    normalizedAnswer: "chaga",
+  });
+  assert.equal(references_per_tier, 0);
+  assert.equal(exemplars_per_tier, 0);
+  assert.match(state, /^Answer: chaga$/m);
+  assert.doesNotMatch(state, /Reference answers by tier/);
+  assert.doesNotMatch(state, /Tier exemplars:/);
+});
+
+test("a prompt with no references produces exactly the pre-change state", () => {
+  const { state } = buildClefState({
+    prompt: CLEF_PROMPT,
+    exemplars: CLEF_EXEMPLARS,
+    tokenLimit: 32768,
+    normalizedAnswer: "tiger",
+  });
+  const rulesBlock = [
+    `Prompt: ${CLEF_PROMPT.text}`,
+    `Bracket rules: ${CLEF_PROMPT.bracket_rules}`,
+    `Rules: ${CLEF_PROMPT.rules.join(" ")}`,
+    `Tips: ${CLEF_PROMPT.tips.join(" ")}`,
+  ].join("\n");
+  const exemplarBlock = Object.keys(CLEF_EXEMPLARS)
+    .map((tier) => `${tier}: ${CLEF_EXEMPLARS[tier].slice(0, 3).join(", ")}`)
+    .join("\n");
+  const expected = `${rulesBlock}\nAnswer: tiger\n\nTier exemplars:\n${exemplarBlock}`;
+  assert.equal(state, expected);
+});
+
 test("extractor reads the real d3-flash response", () => {
   const response = load("systemone-d3-response.json");
   assert.equal(extractNoul(response, "relevant"), 0.9812);

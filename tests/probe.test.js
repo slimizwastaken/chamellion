@@ -15,8 +15,10 @@ test("probe harness runs end to end in mock mode", async () => {
   });
   const result = await runProbes(config, join(ROOT, "fixtures", "probes", "starter.json"));
   assert.equal(result.mode, "mock");
-  assert.equal(result.cacheHits, 1);
-  assert.equal(result.totals.minicpm, 3);
+  // Two zero-call repeats: the gibbon ladder answer and the spider unmatched
+  // answer (the unmatched cache is probed before the gate).
+  assert.equal(result.cacheHits, 2);
+  assert.equal(result.totals.minicpm, 2);
   assert.match(result.text, /\[cache\]/);
   // The rescue trap is rejected without MiniCPM.
   const trap = result.rows.find((r) => r.raw === "binturongx");

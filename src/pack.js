@@ -1,4 +1,4 @@
-import { TIERS, isTier } from "./tiers.js";
+import { TIERS, REFERENCE_TIERS, isTier } from "./tiers.js";
 import { normalize } from "./normalize.js";
 
 const STATUSES = new Set(["verified", "draft", "rejected"]);
@@ -115,6 +115,71 @@ function validatePromptPick(prompt, base, push) {
   }
 }
 
+// Optional per-prompt reference dataset: canonical names banded by tier, used
+// to calibrate Clef and to seed instant verdicts. Absent is valid (old packs).
+function validatePromptReferences(prompt, base, push) {
+  const refs = prompt.reference_answers;
+  if (refs === undefined) return;
+  const path = `${base}.reference_answers`;
+  if (!refs || typeof refs !== "object" || Array.isArray(refs)) {
+    push(path, "reference_answers must be an object keyed by the five non-crown tiers");
+    return;
+  }
+  const expected = new Set(REFERENCE_TIERS);
+  for (const key of Object.keys(refs)) {
+    if (!expected.has(key)) {
+      push(`${path}.${key}`, `unexpected reference band "${key}" (allowed: ${REFERENCE_TIERS.join(", ")})`);
+    }
+  }
+  for (const tier of REFERENCE_TIERS) {
+    if (!Object.hasOwn(refs, tier)) {
+      push(`${path}.${tier}`, `missing reference band ${tier}`);
+    }
+  }
+
+  // Ladder normalized forms -> tier, so a reference may not cross into another
+  // tier's band. Same-tier overlap with a ladder canonical is expected.
+  const ladderTier = new Map();
+  if (Array.isArray(prompt.ladder)) {
+    for (const entry of prompt.ladder) {
+      if (!entry || !isTier(entry.tier)) continue;
+      const forms = [entry.canonical, ...(Array.isArray(entry.aliases) ? entry.aliases : [])];
+      for (const form of forms) {
+        if (!isNonEmptyString(form)) continue;
+        const norm = normalize(form);
+        if (norm) ladderTier.set(norm, entry.tier);
+      }
+    }
+  }
+
+  const refOwner = new Map();
+  for (const tier of REFERENCE_TIERS) {
+    const list = refs[tier];
+    if (list === undefined) continue;
+    if (!Array.isArray(list) || list.length < 4 || list.length > 10 || !list.every(isNonEmptyString)) {
+      push(`${path}.${tier}`, "reference band must be an array of 4 to 10 non-empty strings");
+      continue;
+    }
+    list.forEach((name, k) => {
+      const norm = normalize(name);
+      if (!norm) return;
+      const ladderBand = ladderTier.get(norm);
+      if (ladderBand && ladderBand !== tier) {
+        push(
+          `${path}.${tier}[${k}]`,
+          `reference "${name}" collides with a ladder entry of tier ${ladderBand}`,
+        );
+      }
+      const owner = refOwner.get(norm);
+      if (owner && owner !== tier) {
+        push(`${path}.${tier}[${k}]`, `reference "${name}" already appears in the ${owner} band`);
+      } else {
+        refOwner.set(norm, tier);
+      }
+    });
+  }
+}
+
 // Per-prompt structural checks. Used both by validatePack (with pack-level
 // uniqueness handled separately) and by the packgen flow, which validates each
 // generated prompt on its own before assembling the pack.
@@ -135,6 +200,7 @@ function checkPrompt(prompt, base, push) {
   validatePromptLadder(prompt, base, push);
   validatePromptExemplars(prompt, base, push);
   validatePromptPick(prompt, base, push);
+  validatePromptReferences(prompt, base, push);
 }
 
 // Validate a single prompt object in isolation. Returns itemized errors.
@@ -220,6 +286,10 @@ export function exemplarsForPrompt(pack, prompt) {
   return prompt && prompt.exemplars ? prompt.exemplars : {};
 }
 
+export function referencesForPrompt(pack, prompt) {
+  return prompt && prompt.reference_answers ? prompt.reference_answers : null;
+}
+
 // Compact structural spec used by the offline packgen prompts. Kept next to the
 // validator so the two cannot drift.
 export const PACK_SCHEMA_SPEC = `Chamellion pack JSON.
@@ -248,6 +318,7 @@ Each prompt object:
     - aliases: non-empty array of strings
     - trivia: one-line string
 - one_in_a_chamellion: { canonical_id: string referencing a ladder entry of THIS prompt whose tier is "One in a Chamellion", canonical: string, rationale: string }
+- reference_answers (optional but expected for new packs): object with exactly the five non-crown tier keys ${REFERENCE_TIERS.join(", ")}; each value is an array of 4 to 10 canonical names in descending familiarity order (10 is the target). Names may be off-ladder, but a name must not sit in a different tier than the ladder entry it matches, and no name may appear in two bands.
 
 Rules: within one prompt, no normalized canonical or alias string may belong to two different entries.`;
 
@@ -291,5 +362,12 @@ export const PACK_EXAMPLE_PROMPT = {
     canonical_id: "ex_binturong",
     canonical: "binturong",
     rationale: "Rare but real tree-dwelling mammal.",
+  },
+  reference_answers: {
+    Groundhog: ["dog", "horse", "cow", "pig", "chicken", "duck", "goat", "sheep", "rabbit", "mouse"],
+    Peacock: ["parrot", "owl", "crow", "raven", "magpie", "woodpecker", "kingfisher", "hummingbird", "toucan", "rooster"],
+    Squirrel: ["chipmunk", "marten", "weasel", "ferret", "mongoose", "civet", "genet", "linsang", "ocelot", "jaguarundi"],
+    Sloth: ["tamandua", "anteater", "pangolin", "armadillo", "porcupine", "hedgehog", "beaver", "otter", "badger", "skunk"],
+    Tarsier: ["slow loris", "potto", "galago", "indri", "sifaka", "macaque", "colobus", "langur", "marmoset", "tamarin"],
   },
 };

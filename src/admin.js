@@ -2,6 +2,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { timingSafeEqual } from "node:crypto";
 import { validatePack, packStamps } from "./pack.js";
+import { normalize } from "./normalize.js";
+import { REFERENCE_TIERS } from "./tiers.js";
+import { judgeVersionFor } from "./pipeline.js";
 
 export function checkAdminAuth(config, authHeader) {
   if (!config.adminToken) return { ok: false, status: 503, error: "admin_disabled" };
@@ -16,7 +19,61 @@ export function checkAdminAuth(config, authHeader) {
   return { ok: true };
 }
 
-export function storePack(db, pack, now = Date.now()) {
+// Seed a prompt's reference answers into the unmatched-verdict cache as
+// author judgments (valid, band tier, single-tier distribution). INSERT-or-
+// ignore: a verdict live judging already wrote is never overwritten.
+export function seedPackReferences(db, config, pack, now = Date.now()) {
+  if (!Array.isArray(pack.prompts)) return 0;
+  const judgeVersion = judgeVersionFor(config, pack);
+  const insert = db.prepare(
+    `INSERT INTO unmatched_judgment_cache
+       (pack_id, question_index, normalized_input, judge_version, valid, tier, probabilities_json, borderline, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(pack_id, question_index, normalized_input, judge_version) DO NOTHING`,
+  );
+  let seeded = 0;
+  for (const prompt of pack.prompts) {
+    const refs = prompt && prompt.reference_answers;
+    if (!refs || typeof refs !== "object") continue;
+    for (const tier of REFERENCE_TIERS) {
+      const names = Array.isArray(refs[tier]) ? refs[tier] : [];
+      for (const name of names) {
+        const norm = normalize(name);
+        if (!norm) continue;
+        const info = insert.run(
+          pack.pack_id,
+          prompt.question_index,
+          norm,
+          judgeVersion,
+          1,
+          tier,
+          JSON.stringify({ [tier]: 1 }),
+          0,
+          now,
+        );
+        if (info.changes) seeded += 1;
+      }
+    }
+  }
+  return seeded;
+}
+
+// Idempotent boot pass: re-seed every verified pack already in the DB so a
+// judgeVersion bump re-seeds under the new version instead of losing the cache.
+export function seedReferenceVerdicts(db, config, now = Date.now()) {
+  const rows = db.prepare("SELECT pack_json FROM packs WHERE status = 'verified'").all();
+  let seeded = 0;
+  for (const row of rows) {
+    try {
+      seeded += seedPackReferences(db, config, JSON.parse(row.pack_json), now);
+    } catch {
+      // A corrupt row must not abort boot seeding for the rest.
+    }
+  }
+  return seeded;
+}
+
+export function storePack(db, pack, config = null, now = Date.now()) {
   const validation = validatePack(pack);
   if (!validation.ok) {
     return { ok: false, status: 422, errors: validation.errors };
@@ -49,6 +106,7 @@ export function storePack(db, pack, now = Date.now()) {
     JSON.stringify(pack),
     now,
   );
+  if (config) seedPackReferences(db, config, pack, now);
   return { ok: true, status: existing ? 200 : 201, pack_id: pack.pack_id, pack_status: stamps.status };
 }
 
@@ -90,7 +148,7 @@ export function seedPacks(db, config, logger = console) {
         skipped += 1;
         continue;
       }
-      const result = storePack(db, pack);
+      const result = storePack(db, pack, config);
       if (result.ok) {
         loaded += 1;
         logger.error(`[seed] loaded pack ${pack.pack_id} (${result.pack_status}) from ${file}`);
@@ -101,5 +159,6 @@ export function seedPacks(db, config, logger = console) {
       errors.push({ file, errors: [{ path: "", message: String(err.message || err) }] });
     }
   }
+  seedReferenceVerdicts(db, config);
   return { loaded, skipped, errors };
 }

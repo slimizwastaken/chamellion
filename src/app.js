@@ -124,7 +124,7 @@ export function createApp({ db, config, gateway, logger = console }) {
         }
         if (method === "POST") {
           const pack = await readJson(req, config.requestBodyLimitBytes);
-          const result = storePack(db, pack);
+          const result = storePack(db, pack, config);
           if (!result.ok) {
             sendJson(res, result.status, { error: "invalid_pack", errors: result.errors });
             return;

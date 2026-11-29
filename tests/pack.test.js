@@ -79,3 +79,100 @@ test("crown pick must reference its own prompt's ladder", () => {
   assert.equal(result.ok, false);
   assert.ok(result.errors.some((e) => e.message.includes("in this prompt")));
 });
+
+function referenceDataset() {
+  return {
+    Groundhog: ["refgh1", "refgh2", "refgh3", "refgh4"],
+    Peacock: ["refpk1", "refpk2", "refpk3", "refpk4"],
+    Squirrel: ["refsq1", "refsq2", "refsq3", "refsq4"],
+    Sloth: ["refsl1", "refsl2", "refsl3", "refsl4"],
+    Tarsier: ["refta1", "refta2", "refta3", "refta4"],
+  };
+}
+
+test("a well-formed reference dataset is accepted", () => {
+  const pack = seedPack();
+  pack.prompts[0].reference_answers = referenceDataset();
+  const result = validatePack(pack);
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+});
+
+test("a prompt with no reference dataset is still valid", () => {
+  const pack = seedPack();
+  for (const prompt of pack.prompts) delete prompt.reference_answers;
+  const result = validatePack(pack);
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+});
+
+test("a missing reference band is rejected", () => {
+  const pack = seedPack();
+  const refs = referenceDataset();
+  delete refs.Tarsier;
+  pack.prompts[0].reference_answers = refs;
+  const result = validatePack(pack);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some((e) => e.path === "prompts[0].reference_answers.Tarsier"));
+});
+
+test("a reference band with only three names is rejected", () => {
+  const pack = seedPack();
+  const refs = referenceDataset();
+  refs.Groundhog = refs.Groundhog.slice(0, 3);
+  pack.prompts[0].reference_answers = refs;
+  const result = validatePack(pack);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some((e) => e.path === "prompts[0].reference_answers.Groundhog"));
+});
+
+test("a reference band with eleven names is rejected", () => {
+  const pack = seedPack();
+  const refs = referenceDataset();
+  refs.Peacock = [...refs.Peacock, "refpk5", "refpk6", "refpk7", "refpk8", "refpk9", "refpk10", "refpk11"];
+  pack.prompts[0].reference_answers = refs;
+  const result = validatePack(pack);
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some((e) => e.path === "prompts[0].reference_answers.Peacock"));
+});
+
+test("a reference colliding with a ladder entry of another tier is rejected", () => {
+  const pack = seedPack();
+  const prompt = pack.prompts[0];
+  const groundhog = prompt.ladder.find((e) => e.tier === "Groundhog");
+  const refs = referenceDataset();
+  refs.Peacock[0] = groundhog.canonical;
+  prompt.reference_answers = refs;
+  const result = validatePack(pack);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.errors.some(
+      (e) =>
+        e.path === "prompts[0].reference_answers.Peacock[0]" &&
+        e.message.includes("collides with a ladder entry of tier Groundhog"),
+    ),
+  );
+});
+
+test("a reference name appearing in two bands is rejected", () => {
+  const pack = seedPack();
+  const refs = referenceDataset();
+  refs.Peacock[0] = refs.Groundhog[0];
+  pack.prompts[0].reference_answers = refs;
+  const result = validatePack(pack);
+  assert.equal(result.ok, false);
+  assert.ok(
+    result.errors.some(
+      (e) => e.path === "prompts[0].reference_answers.Peacock[0]" && e.message.includes("already appears in the Groundhog band"),
+    ),
+  );
+});
+
+test("a reference overlapping a same-tier ladder canonical is accepted", () => {
+  const pack = seedPack();
+  const prompt = pack.prompts[0];
+  const groundhog = prompt.ladder.find((e) => e.tier === "Groundhog");
+  const refs = referenceDataset();
+  refs.Groundhog[0] = groundhog.canonical;
+  prompt.reference_answers = refs;
+  const result = validatePack(pack);
+  assert.equal(result.ok, true, JSON.stringify(result.errors));
+});

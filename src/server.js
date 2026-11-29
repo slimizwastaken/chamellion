@@ -3,7 +3,7 @@ import { loadConfig } from "./config.js";
 import { openDb } from "./db.js";
 import { createGateway } from "./gateway/index.js";
 import { createApp } from "./app.js";
-import { seedPacks } from "./admin.js";
+import { seedPacks, seedReferenceVerdicts } from "./admin.js";
 
 const config = loadConfig();
 const db = openDb(config.databasePath);
@@ -13,6 +13,7 @@ const seeded = seedPacks(db, config);
 if (seeded.errors.length) {
   console.error("[seed] some seed packs failed validation", JSON.stringify(seeded.errors));
 }
+seedReferenceVerdicts(db, config);
 
 const app = createApp({ db, config, gateway });
 const server = createServer((req, res) => {
