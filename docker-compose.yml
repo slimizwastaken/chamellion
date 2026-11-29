@@ -1,0 +1,28 @@
+services:
+  chamelion:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      DATABASE_PATH: /data/chamelion.db
+      MODEL_MODE: ${MODEL_MODE:-mock}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
+      BORDERLINE_MARGIN: ${BORDERLINE_MARGIN:-0.15}
+      D3_MIN_CONFIDENCE: ${D3_MIN_CONFIDENCE:-0.5}
+      CLIMB_ON_VALID_ONLY: ${CLIMB_ON_VALID_ONLY:-true}
+      AUTOCORRECT_CONFIRM: ${AUTOCORRECT_CONFIRM:-false}
+      # Live mode only (never exercised by the build agent):
+      TOKENFACTORY_BASE_URL: ${TOKENFACTORY_BASE_URL:-}
+      TOKENFACTORY_API_KEY: ${TOKENFACTORY_API_KEY:-}
+    volumes:
+      - chamelion-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  chamelion-data:

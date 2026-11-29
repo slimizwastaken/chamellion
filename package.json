@@ -1,0 +1,16 @@
+{
+  "name": "chamelion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chamellion v1 - single-player generative tree-climbing game",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-isolation=none tests/*.test.js",
+    "probe": "node tools/probe.js",
+    "packgen": "node tools/packgen.js"
+  }
+}

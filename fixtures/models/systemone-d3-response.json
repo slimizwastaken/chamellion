@@ -1,0 +1,18 @@
+{
+  "answers": {
+    "relevant": {
+      "type": "noul",
+      "noul": 0.9812,
+      "probabilities": { "yes": 0.9812, "no": 0.0188 },
+      "confidence": 0.9812
+    },
+    "choice": {
+      "type": "choice",
+      "choice": "g_gibbon",
+      "probabilities": { "g_gibbon": 0.985, "g_sloth": 0.0079, "none_of_these": 0.0069 },
+      "confidence": 0.985
+    }
+  },
+  "usage": { "input_tokens": 326, "output_tokens": 0 },
+  "object": "structured_decision"
+}

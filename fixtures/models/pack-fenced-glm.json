@@ -1,0 +1,9 @@
+{
+  "choices": [
+    {
+      "message": {
+        "content": "```json\n{\n  \"prompt_id\": \"q0-glm\",\n  \"question_index\": 0,\n  \"text\": \"Name a creature that climbs trees.\",\n  \"rules\": [\"One creature per answer.\"],\n  \"tips\": [\"Think small.\"],\n  \"bracket_rules\": \"Living organisms only.\",\n  \"ladder\": [],\n  \"exemplars\": {},\n  \"one_in_a_chamellion\": { \"canonical_id\": \"x\", \"canonical\": \"x\", \"rationale\": \"x\" }\n}\n```"
+      }
+    }
+  ]
+}

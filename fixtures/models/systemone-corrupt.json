@@ -1,0 +1,10 @@
+{
+  "answers": {
+    "valid": { "type": "noul", "noul": 0.9 },
+    "tier": {
+      "type": "choice",
+      "choice": "Squirrel",
+      "probabilities": { "Squirrel": 0.5, "Sloth": 0.2 }
+    }
+  }
+}

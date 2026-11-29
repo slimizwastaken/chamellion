@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Chamellion</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="app" class="app">
+      <header class="topbar">
+        <h1 class="wordmark">Chamellion</h1>
+        <p id="progress" class="progress" aria-live="polite"></p>
+      </header>
+
+      <section id="scene" class="scene" hidden>
+        <div id="tree-rail" class="tree-rail">
+          <svg class="tree" viewBox="0 0 220 760" preserveAspectRatio="none" aria-hidden="true">
+            <g class="foliage">
+              <ellipse cx="70" cy="74" rx="62" ry="44" fill="#2E5B45" opacity="0.9" />
+              <ellipse cx="152" cy="62" rx="66" ry="48" fill="#3C6E52" opacity="0.85" />
+              <ellipse cx="110" cy="40" rx="82" ry="42" fill="#4F8266" opacity="0.8" />
+              <ellipse cx="36" cy="116" rx="48" ry="32" fill="#2E5B45" opacity="0.72" />
+              <ellipse cx="186" cy="116" rx="48" ry="32" fill="#2E5B45" opacity="0.72" />
+            </g>
+
+            <path
+              class="trunk"
+              d="M100 744 C104 560 100 360 106 220 C108 150 104 110 110 84 L118 84 C124 110 120 150 122 220 C128 360 124 560 128 744 Z"
+              fill="#4A3A2E"
+            />
+            <path d="M108 300 C80 280 58 270 38 262" stroke="#4A3A2E" stroke-width="7" fill="none" stroke-linecap="round" />
+            <path d="M116 430 C146 410 168 402 188 394" stroke="#4A3A2E" stroke-width="7" fill="none" stroke-linecap="round" />
+
+            <g class="markers">
+              <line x1="132" y1="120" x2="150" y2="120" />
+              <text x="156" y="125">7k</text>
+              <line x1="132" y1="291.4" x2="150" y2="291.4" />
+              <text x="156" y="296.4">5k</text>
+              <line x1="132" y1="462.9" x2="150" y2="462.9" />
+              <text x="156" y="467.9">3k</text>
+              <line x1="132" y1="634.3" x2="150" y2="634.3" />
+              <text x="156" y="639.3">1k</text>
+            </g>
+          </svg>
+
+          <svg id="chameleon" class="chameleon" viewBox="-80 -96 160 96" aria-hidden="true">
+            <defs>
+              <linearGradient id="crownGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#16786B" />
+                <stop offset="0.35" stop-color="#5E7A34" />
+                <stop offset="0.65" stop-color="#B05E27" />
+                <stop offset="1" stop-color="#5B4C96" />
+              </linearGradient>
+            </defs>
+            <path
+              class="cham-stroke"
+              d="M-48 -40 C-74 -42 -76 -10 -52 -10 C-38 -10 -36 -28 -50 -28 C-60 -28 -60 -18 -52 -18"
+              fill="none"
+              stroke-width="8"
+              stroke-linecap="round"
+            />
+            <path
+              class="cham-fill"
+              d="M-52 -34 C-48 -64 -16 -78 16 -72 C42 -67 50 -50 48 -37 C46 -22 22 -12 -8 -12 C-30 -12 -52 -16 -52 -34 Z"
+            />
+            <path
+              class="cham-stroke"
+              d="M-18 -14 C-24 -4 -16 0 -8 -2 M14 -16 C10 -4 18 0 26 -2"
+              fill="none"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+            <path
+              class="cham-fill"
+              d="M34 -66 C34 -84 58 -90 70 -78 C78 -70 76 -54 62 -50 C50 -47 34 -54 34 -66 Z"
+            />
+            <path
+              class="cham-stroke"
+              d="M-8 -72 L-2 -84 L4 -72 M8 -70 L14 -82 L20 -70"
+              fill="none"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <circle cx="60" cy="-66" r="9" fill="#EDF3EA" />
+            <circle cx="60" cy="-66" r="3.4" fill="#3A2E26" />
+          </svg>
+        </div>
+
+        <div class="clearing">
+          <div id="countdown" class="countdown" aria-hidden="true" hidden></div>
+
+          <div id="start-panel" class="start-panel" hidden>
+            <p class="tagline">Name creatures, plants and trees. The rarer the answer, the higher you climb.</p>
+            <p class="how">Seven questions. One climb.</p>
+            <button id="play" class="primary" type="button">Play</button>
+          </div>
+
+          <div id="play-panel" class="play-panel" hidden>
+            <div class="prompt-block">
+              <p id="prompt" class="prompt"></p>
+              <div id="meta" class="meta"></div>
+            </div>
+
+            <div id="timer" class="timer" role="timer" aria-live="off" hidden>
+              <div class="timer-track"><div id="timer-fill" class="timer-fill"></div></div>
+              <span id="timer-label" class="timer-label"></span>
+            </div>
+
+            <form id="answer-form" class="answer-form">
+              <input
+                id="answer"
+                type="text"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="500"
+                placeholder="Type your answer"
+                aria-label="Your answer"
+              />
+              <button id="submit" type="submit">Answer</button>
+            </form>
+
+            <div id="judging" class="judging" aria-live="polite" hidden>Judging your answer…</div>
+
+            <div id="verdict" class="verdict" hidden>
+              <p id="verdict-tier" class="verdict-tier"></p>
+              <p id="verdict-points" class="verdict-points"></p>
+              <p id="verdict-desc" class="verdict-desc"></p>
+            </div>
+
+            <div id="feedback" class="feedback" hidden></div>
+            <div id="connection" class="connection" hidden></div>
+            <button id="next" class="next" type="button" hidden>Next</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="results" hidden>
+        <div class="result-hero">
+          <p id="height" class="height"></p>
+          <p id="band" class="band"></p>
+        </div>
+        <h2 class="roost-title">The Roost</h2>
+        <div id="roost" class="roost"></div>
+        <button id="again" class="next" type="button">Play again</button>
+      </section>
+
+      <p id="error" class="error" hidden></p>
+    </main>
+
+    <script src="/vendor/gsap.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

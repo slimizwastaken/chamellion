@@ -1,0 +1,19 @@
+{
+  "answers": {
+    "valid": { "type": "noul", "noul": 0.9764 },
+    "tier": {
+      "type": "choice",
+      "choice": "Squirrel",
+      "confidence": 0.818,
+      "probabilities": {
+        "Groundhog": 0.0227,
+        "Peacock": 0.0179,
+        "Squirrel": 0.8483,
+        "Sloth": 0.0391,
+        "Tarsier": 0.041,
+        "One in a Chamellion": 0.031
+      }
+    }
+  },
+  "usage": { "input_tokens": 413, "output_tokens": 0 }
+}

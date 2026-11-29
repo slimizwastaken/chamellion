@@ -1,0 +1,7 @@
+{
+  "q0_cat": {
+    "valid": true,
+    "tier": "Squirrel",
+    "probabilities": { "Groundhog": 0.05, "Peacock": 0.1, "Squirrel": 0.42, "Sloth": 0.4, "Tarsier": 0.02, "One in a Chamellion": 0.01 }
+  }
+}

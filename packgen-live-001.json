@@ -1,0 +1,1640 @@
+{
+  "pack_id": "live-001",
+  "schema_version": "2.0.0",
+  "prompt_version": "2.0.0",
+  "generator": {
+    "model": "gap/glm-5.3",
+    "prompt_version": "gen-prompt-3.0.0",
+    "thinking": "low"
+  },
+  "verifier": {
+    "model": "gap/gpt-6-luna",
+    "prompt_version": "ver-prompt-2.0.0"
+  },
+  "status": "verified",
+  "created_at": "2026-11-29T12:35:32.380Z",
+  "prompts": [
+    {
+      "prompt_id": "q0-tree-climbers",
+      "question_index": 0,
+      "text": "Name a creature that climbs trees.",
+      "rules": [
+        "One specific creature per answer.",
+        "The answer must be a living organism or a part of one, such as a fruit, leaf, or flower.",
+        "Vines and climbing plants count as creatures for this question."
+      ],
+      "tips": [
+        "Think beyond monkeys.",
+        "Not everything that climbs trees has fur or feathers.",
+        "Some climbers wrap around trunks instead of gripping them."
+      ],
+      "bracket_rules": "The answer must be a living organism or a part of one (fruit, leaf, flower).",
+      "exemplars": {
+        "Groundhog": [
+          "cat",
+          "squirrel",
+          "raccoon"
+        ],
+        "Peacock": [
+          "monkey",
+          "koala",
+          "chipmunk"
+        ],
+        "Squirrel": [
+          "lemur",
+          "gibbon",
+          "sloth"
+        ],
+        "Sloth": [
+          "opossum",
+          "kinkajou",
+          "tarsier"
+        ],
+        "Tarsier": [
+          "margay",
+          "clouded leopard",
+          "emerald tree boa"
+        ],
+        "One in a Chamellion": [
+          "binturong",
+          "ivy",
+          "strangler fig"
+        ]
+      },
+      "ladder": [
+        {
+          "canonical_id": "tc_cat",
+          "canonical": "cat",
+          "tier": "Groundhog",
+          "aliases": [
+            "cats",
+            "house cat",
+            "domestic cat"
+          ],
+          "trivia": "Cats sprint up trunks and famously struggle to climb back down."
+        },
+        {
+          "canonical_id": "tc_squirrel",
+          "canonical": "squirrel",
+          "tier": "Groundhog",
+          "aliases": [
+            "squirrels"
+          ],
+          "trivia": "Squirrels can rotate their ankles 180 degrees to descend head-first."
+        },
+        {
+          "canonical_id": "tc_raccoon",
+          "canonical": "raccoon",
+          "tier": "Groundhog",
+          "aliases": [
+            "raccoons"
+          ],
+          "trivia": "Raccoons climb trees to raid bird nests and escape dogs."
+        },
+        {
+          "canonical_id": "tc_monkey",
+          "canonical": "monkey",
+          "tier": "Peacock",
+          "aliases": [
+            "monkeys"
+          ],
+          "trivia": "Most monkeys live their whole lives in the canopy."
+        },
+        {
+          "canonical_id": "tc_koala",
+          "canonical": "koala",
+          "tier": "Peacock",
+          "aliases": [
+            "koalas"
+          ],
+          "trivia": "Koalas have two opposable thumbs per hand for gripping branches."
+        },
+        {
+          "canonical_id": "tc_chipmunk",
+          "canonical": "chipmunk",
+          "tier": "Peacock",
+          "aliases": [
+            "chipmunks"
+          ],
+          "trivia": "Chipmunks scurry up trees to reach seeds and escape weasels."
+        },
+        {
+          "canonical_id": "tc_lemur",
+          "canonical": "lemur",
+          "tier": "Squirrel",
+          "aliases": [
+            "lemurs"
+          ],
+          "trivia": "Lemurs leap between trees using long tails for balance."
+        },
+        {
+          "canonical_id": "tc_gibbon",
+          "canonical": "gibbon",
+          "tier": "Squirrel",
+          "aliases": [
+            "gibbons"
+          ],
+          "trivia": "Gibbons brachiate, swinging up to 15 meters between branches."
+        },
+        {
+          "canonical_id": "tc_sloth",
+          "canonical": "sloth",
+          "tier": "Squirrel",
+          "aliases": [
+            "sloths"
+          ],
+          "trivia": "Sloths spend nearly their entire lives hanging beneath branches."
+        },
+        {
+          "canonical_id": "tc_opossum",
+          "canonical": "opossum",
+          "tier": "Sloth",
+          "aliases": [
+            "opossums",
+            "possum"
+          ],
+          "trivia": "Opossums are among the few mammals with prehensile tails for climbing."
+        },
+        {
+          "canonical_id": "tc_kinkajou",
+          "canonical": "kinkajou",
+          "tier": "Sloth",
+          "aliases": [
+            "kinkajous"
+          ],
+          "trivia": "Kinkajous use their tails as a fifth limb in the canopy."
+        },
+        {
+          "canonical_id": "tc_tarsier",
+          "canonical": "tarsier",
+          "tier": "Sloth",
+          "aliases": [
+            "tarsiers"
+          ],
+          "trivia": "Tarsiers can leap 40 times their own body length between branches."
+        },
+        {
+          "canonical_id": "tc_margay",
+          "canonical": "margay",
+          "tier": "Tarsier",
+          "aliases": [
+            "margays"
+          ],
+          "trivia": "The margay can rotate its ankles to climb straight down a trunk."
+        },
+        {
+          "canonical_id": "tc_clouded_leopard",
+          "canonical": "clouded leopard",
+          "tier": "Tarsier",
+          "aliases": [
+            "clouded leopards"
+          ],
+          "trivia": "Clouded leopards hang upside-down from branches like oversized squirrels."
+        },
+        {
+          "canonical_id": "tc_emerald_tree_boa",
+          "canonical": "emerald tree boa",
+          "tier": "Tarsier",
+          "aliases": [
+            "emerald tree boas"
+          ],
+          "trivia": "Emerald tree boas coil over branches and strike at birds in the dark."
+        },
+        {
+          "canonical_id": "tc_binturong",
+          "canonical": "binturong",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "binturongs",
+            "bearcat"
+          ],
+          "trivia": "Binturongs smell like buttered popcorn thanks to a chemical in their urine."
+        },
+        {
+          "canonical_id": "tc_ivy",
+          "canonical": "ivy",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "english ivy",
+            "hedera"
+          ],
+          "trivia": "Ivy climbs trees with tiny rootlets that grip bark like climbing hardware."
+        },
+        {
+          "canonical_id": "tc_strangler_fig",
+          "canonical": "strangler fig",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "strangler figs",
+            "banyan"
+          ],
+          "trivia": "A strangler fig starts as a seed high in a tree and slowly climbs down to the soil."
+        }
+      ],
+      "one_in_a_chamellion": {
+        "canonical_id": "tc_ivy",
+        "canonical": "ivy",
+        "rationale": "Ivy truly climbs trees, yet it is a plant, so players hunting for animals walk right past it."
+      }
+    },
+    {
+      "prompt_id": "q1-tree-dwellers",
+      "question_index": 1,
+      "text": "Name a plant or fungus (or a part of one, like a fruit or flower) that lives on or in a tree.",
+      "bracket_rules": "The answer must be a living organism or a part of one (such as a fruit, leaf, or flower).",
+      "rules": [
+        "One specific plant, fungus, or plant part per answer.",
+        "The answer must be something that grows on, in, or clinging to a living tree at some point in its life.",
+        "Vague categories like 'plant' or 'fungus' are too broad; give a specific kind.",
+        "Different species or structures count as different answers even if related."
+      ],
+      "tips": [
+        "Think about what you have seen draped over, sprouting from, or tucked into bark.",
+        "Parasites, epiphytes, and rot-loving fungi are all fair game.",
+        "Parts of the tree itself, like its own fruit or blossom, also count."
+      ],
+      "exemplars": {
+        "Groundhog": [
+          "moss",
+          "ivy",
+          "mushroom"
+        ],
+        "Peacock": [
+          "lichen",
+          "fern",
+          "orchid"
+        ],
+        "Squirrel": [
+          "mistletoe",
+          "bracket fungus",
+          "bromeliad"
+        ],
+        "Sloth": [
+          "Spanish moss",
+          "air plant",
+          "bird's-nest fern"
+        ],
+        "Tarsier": [
+          "staghorn fern",
+          "ant plant",
+          "rattan"
+        ],
+        "One in a Chamellion": [
+          "ghost orchid",
+          "chaga",
+          "squawroot"
+        ]
+      },
+      "ladder": [
+        {
+          "canonical_id": "gh_moss",
+          "canonical": "moss",
+          "tier": "Groundhog",
+          "aliases": [
+            "tree moss",
+            "mosses"
+          ],
+          "trivia": "Moss cushions thrive on damp, shady bark."
+        },
+        {
+          "canonical_id": "gh_ivy",
+          "canonical": "ivy",
+          "tier": "Groundhog",
+          "aliases": [
+            "english ivy",
+            "climbing ivy"
+          ],
+          "trivia": "Ivy scales trunks with rootlike holdfasts."
+        },
+        {
+          "canonical_id": "gh_mushroom",
+          "canonical": "mushroom",
+          "tier": "Groundhog",
+          "aliases": [
+            "tree mushroom",
+            "mushrooms"
+          ],
+          "trivia": "Mushrooms pop out of rotting wood after rain."
+        },
+        {
+          "canonical_id": "gh_apple",
+          "canonical": "apple",
+          "tier": "Groundhog",
+          "aliases": [
+            "apples",
+            "apple fruit"
+          ],
+          "trivia": "An apple is a tree's own fruit, literally hanging in the branches."
+        },
+        {
+          "canonical_id": "pc_lichen",
+          "canonical": "lichen",
+          "tier": "Peacock",
+          "aliases": [
+            "tree lichen",
+            "lichens"
+          ],
+          "trivia": "Lichen is a fungus-alga partnership painted onto bark."
+        },
+        {
+          "canonical_id": "pc_fern",
+          "canonical": "fern",
+          "tier": "Peacock",
+          "aliases": [
+            "tree fern epiphyte",
+            "ferns"
+          ],
+          "trivia": "Many ferns sprout straight from trunk crevices."
+        },
+        {
+          "canonical_id": "pc_orchid",
+          "canonical": "orchid",
+          "tier": "Peacock",
+          "aliases": [
+            "tree orchid",
+            "epiphytic orchid"
+          ],
+          "trivia": "Rainforest orchids perch on branches, not soil."
+        },
+        {
+          "canonical_id": "pc_blossom",
+          "canonical": "blossom",
+          "tier": "Peacock",
+          "aliases": [
+            "cherry blossom",
+            "tree flower"
+          ],
+          "trivia": "A blossom is the tree's own flower, blooming on its branches."
+        },
+        {
+          "canonical_id": "sq_mistletoe",
+          "canonical": "mistletoe",
+          "tier": "Squirrel",
+          "aliases": [
+            "christmas mistletoe"
+          ],
+          "trivia": "Mistletoe is a parasite that taps into tree branches."
+        },
+        {
+          "canonical_id": "sq_bracket_fungus",
+          "canonical": "bracket fungus",
+          "tier": "Squirrel",
+          "aliases": [
+            "shelf fungus",
+            "conk"
+          ],
+          "trivia": "Bracket fungi jut from trunks like little shelves."
+        },
+        {
+          "canonical_id": "sq_bromeliad",
+          "canonical": "bromeliad",
+          "tier": "Squirrel",
+          "aliases": [
+            "tank bromeliad",
+            "bromeliads"
+          ],
+          "trivia": "Canopy bromeliads hold water in their leaf rosettes."
+        },
+        {
+          "canonical_id": "sl_spanish_moss",
+          "canonical": "Spanish moss",
+          "tier": "Sloth",
+          "aliases": [
+            "spanish-moss",
+            "tillandsia usneoides"
+          ],
+          "trivia": "Despite the name, it is neither Spanish nor a moss."
+        },
+        {
+          "canonical_id": "sl_air_plant",
+          "canonical": "air plant",
+          "tier": "Sloth",
+          "aliases": [
+            "tillandsia"
+          ],
+          "trivia": "Air plants drink moisture straight from the air on bark."
+        },
+        {
+          "canonical_id": "sl_birds_nest_fern",
+          "canonical": "bird's-nest fern",
+          "tier": "Sloth",
+          "aliases": [
+            "birds nest fern",
+            "asplenium nidus"
+          ],
+          "trivia": "Its funnel of leaves catches falling debris high in trees."
+        },
+        {
+          "canonical_id": "ta_staghorn_fern",
+          "canonical": "staghorn fern",
+          "tier": "Tarsier",
+          "aliases": [
+            "platycerium",
+            "elkhorn fern"
+          ],
+          "trivia": "Staghorn ferns grow antler-shaped fronds on trunks."
+        },
+        {
+          "canonical_id": "ta_ant_plant",
+          "canonical": "ant plant",
+          "tier": "Tarsier",
+          "aliases": [
+            "myrmecodia",
+            "ant-house plant"
+          ],
+          "trivia": "Ant plants swell with hollow chambers that shelter ant colonies."
+        },
+        {
+          "canonical_id": "ta_rattan",
+          "canonical": "rattan",
+          "tier": "Tarsier",
+          "aliases": [
+            "rattan palm",
+            "rattan vine"
+          ],
+          "trivia": "Rattan palms climb trees with whip-like grappling stems."
+        },
+        {
+          "canonical_id": "oi_ghost_orchid",
+          "canonical": "ghost orchid",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "dendrophylax lindenii",
+            "palm Polly"
+          ],
+          "trivia": "The ghost orchid is a leafless rarity that floats root-first on trees."
+        },
+        {
+          "canonical_id": "oi_chaga",
+          "canonical": "chaga",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "birch chaga",
+            "inonotus obliquus"
+          ],
+          "trivia": "Chaga is a blackened crust that hides inside living birches."
+        },
+        {
+          "canonical_id": "oi_squawroot",
+          "canonical": "squawroot",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "conopholis",
+            "cancer root"
+          ],
+          "trivia": "Squawroot is a leafless parasite that sucks nutrients from oak roots."
+        }
+      ],
+      "one_in_a_chamellion": {
+        "canonical_id": "oi_chaga",
+        "canonical": "chaga",
+        "rationale": "A fungus most players have never heard of, yet it truly lives inside birch trees and fuels a famous tea."
+      }
+    },
+    {
+      "prompt_id": "q2-climbable-trees",
+      "question_index": 2,
+      "text": "Name a tree you could climb.",
+      "rules": [
+        "One specific tree per answer.",
+        "The answer must be a living organism or a part of one (fruit, leaf, flower).",
+        "Generic answers like 'a tree' do not count; name a kind of tree."
+      ],
+      "tips": [
+        "Start with the tree in your own backyard or neighborhood.",
+        "Think about trees with strong low branches for easy climbing.",
+        "Exotic trees with odd names score higher."
+      ],
+      "bracket_rules": "The answer must be a living organism or a part of one (fruit, leaf, flower).",
+      "exemplars": {
+        "Groundhog": [
+          "oak",
+          "pine",
+          "maple"
+        ],
+        "Peacock": [
+          "birch",
+          "willow",
+          "apple tree"
+        ],
+        "Squirrel": [
+          "baobab",
+          "jacaranda",
+          "douglas fir"
+        ],
+        "Sloth": [
+          "monkey puzzle tree",
+          "kapok",
+          "mangrove"
+        ],
+        "Tarsier": [
+          "dragon's blood tree",
+          "strangler fig",
+          "kauri"
+        ],
+        "One in a Chamellion": [
+          "pohutukawa",
+          "quiver tree",
+          "boojum tree"
+        ]
+      },
+      "ladder": [
+        {
+          "canonical_id": "t_oak",
+          "canonical": "oak",
+          "tier": "Groundhog",
+          "aliases": [
+            "oak tree",
+            "oaks"
+          ],
+          "trivia": "Oaks have thick, sturdy branches perfect for climbing."
+        },
+        {
+          "canonical_id": "t_pine",
+          "canonical": "pine",
+          "tier": "Groundhog",
+          "aliases": [
+            "pine tree",
+            "pines"
+          ],
+          "trivia": "Pine trunks are sticky with resin that grips your shoes."
+        },
+        {
+          "canonical_id": "t_maple",
+          "canonical": "maple",
+          "tier": "Groundhog",
+          "aliases": [
+            "maple tree",
+            "maples"
+          ],
+          "trivia": "Maple syrup starts as sap tapped from these climbable giants."
+        },
+        {
+          "canonical_id": "t_birch",
+          "canonical": "birch",
+          "tier": "Peacock",
+          "aliases": [
+            "birch tree",
+            "birches"
+          ],
+          "trivia": "Birches have papery bark that peels off in strips."
+        },
+        {
+          "canonical_id": "t_willow",
+          "canonical": "willow",
+          "tier": "Peacock",
+          "aliases": [
+            "willow tree",
+            "willows"
+          ],
+          "trivia": "Willow branches droop low, giving kids a natural ladder."
+        },
+        {
+          "canonical_id": "t_apple_tree",
+          "canonical": "apple tree",
+          "tier": "Peacock",
+          "aliases": [
+            "apple trees"
+          ],
+          "trivia": "Apple trees are small enough that even beginners can reach the top."
+        },
+        {
+          "canonical_id": "t_baobab",
+          "canonical": "baobab",
+          "tier": "Squirrel",
+          "aliases": [
+            "baobab tree",
+            "baobabs"
+          ],
+          "trivia": "Baobabs look like upside-down trees with fat trunks."
+        },
+        {
+          "canonical_id": "t_jacaranda",
+          "canonical": "jacaranda",
+          "tier": "Squirrel",
+          "aliases": [
+            "jacaranda tree",
+            "jacarandas"
+          ],
+          "trivia": "Jacarandas rain purple blossoms onto city streets each spring."
+        },
+        {
+          "canonical_id": "t_douglas_fir",
+          "canonical": "douglas fir",
+          "tier": "Squirrel",
+          "aliases": [
+            "douglas firs",
+            "douglas fir tree"
+          ],
+          "trivia": "Douglas firs can grow over 90 meters tall in old forests."
+        },
+        {
+          "canonical_id": "t_monkey_puzzle",
+          "canonical": "monkey puzzle tree",
+          "tier": "Sloth",
+          "aliases": [
+            "monkey puzzle",
+            "araucaria araucana"
+          ],
+          "trivia": "Even monkeys reportedly struggle to climb its spiky limbs."
+        },
+        {
+          "canonical_id": "t_kapok",
+          "canonical": "kapok",
+          "tier": "Sloth",
+          "aliases": [
+            "kapok tree",
+            "ceiba"
+          ],
+          "trivia": "Kapoks grow buttress roots so wide people once lived inside them."
+        },
+        {
+          "canonical_id": "t_mangrove",
+          "canonical": "mangrove",
+          "tier": "Sloth",
+          "aliases": [
+            "mangrove tree",
+            "mangroves"
+          ],
+          "trivia": "Mangroves stand on stilt-like roots above tidal mud."
+        },
+        {
+          "canonical_id": "t_dragons_blood",
+          "canonical": "dragon's blood tree",
+          "tier": "Tarsier",
+          "aliases": [
+            "dragon blood tree",
+            "dracaena cinnabari"
+          ],
+          "trivia": "Its umbrella shape exists only on Socotra island."
+        },
+        {
+          "canonical_id": "t_strangler_fig",
+          "canonical": "strangler fig",
+          "tier": "Tarsier",
+          "aliases": [
+            "strangler figs",
+            "banyan"
+          ],
+          "trivia": "Strangler figs begin life by wrapping around another tree."
+        },
+        {
+          "canonical_id": "t_kauri",
+          "canonical": "kauri",
+          "tier": "Tarsier",
+          "aliases": [
+            "kauri tree",
+            "kauris"
+          ],
+          "trivia": "New Zealand's kauri can live for over a thousand years."
+        },
+        {
+          "canonical_id": "t_pohutukawa",
+          "canonical": "pohutukawa",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "pohutukawa tree",
+            "new zealand christmas tree"
+          ],
+          "trivia": "Its crimson blooms earn it the nickname New Zealand Christmas tree."
+        },
+        {
+          "canonical_id": "t_quiver_tree",
+          "canonical": "quiver tree",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "quiver trees",
+            "kokerboom"
+          ],
+          "trivia": "San hunters hollowed its branches into quivers for arrows."
+        },
+        {
+          "canonical_id": "t_boojum",
+          "canonical": "boojum tree",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "boojum",
+            "boojum trees"
+          ],
+          "trivia": "Named after a Lewis Carroll creature, it looks like an upside-down carrot."
+        }
+      ],
+      "one_in_a_chamellion": {
+        "canonical_id": "t_boojum",
+        "canonical": "boojum tree",
+        "rationale": "A real but nearly mythical-looking succulent tree that almost nobody outside botany circles can name."
+      }
+    },
+    {
+      "prompt_id": "q3-surprise-tree",
+      "question_index": 3,
+      "text": "Name an animal you would be surprised to see up a tree.",
+      "rules": [
+        "One specific animal per answer.",
+        "The animal must be a real living organism.",
+        "It should be an animal people do not normally picture in a tree."
+      ],
+      "tips": [
+        "Think of hoofed animals, reptiles, or things with no obvious grip.",
+        "Some surprising climbers do it to reach food, like fruit on high branches.",
+        "Famous photos exist of certain farm animals balancing in trees."
+      ],
+      "bracket_rules": "The answer must be a living organism or a part of one (fruit, leaf, flower), but animals are strongly expected.",
+      "exemplars": {
+        "Groundhog": [
+          "cat",
+          "goat",
+          "bear"
+        ],
+        "Peacock": [
+          "cow",
+          "dog",
+          "pig"
+        ],
+        "Squirrel": [
+          "kangaroo",
+          "chicken",
+          "sheep"
+        ],
+        "Sloth": [
+          "crocodile",
+          "alligator",
+          "porcupine"
+        ],
+        "Tarsier": [
+          "pangolin",
+          "skunk",
+          "snow leopard"
+        ],
+        "One in a Chamellion": [
+          "coconut crab",
+          "wolverine",
+          "mudskipper"
+        ]
+      },
+      "ladder": [
+        {
+          "canonical_id": "ex_cat",
+          "canonical": "cat",
+          "tier": "Groundhog",
+          "aliases": [
+            "cats",
+            "house cat",
+            "domestic cat"
+          ],
+          "trivia": "Cats climb trees so well that firefighters get called to rescue them."
+        },
+        {
+          "canonical_id": "ex_goat",
+          "canonical": "goat",
+          "tier": "Groundhog",
+          "aliases": [
+            "goats",
+            "mountain goat"
+          ],
+          "trivia": "Goats famously perch in argan trees in Morocco to nibble fruit."
+        },
+        {
+          "canonical_id": "ex_bear",
+          "canonical": "bear",
+          "tier": "Groundhog",
+          "aliases": [
+            "bears",
+            "black bear"
+          ],
+          "trivia": "Black bears scoot up trunks with startling speed for their bulk."
+        },
+        {
+          "canonical_id": "ex_cow",
+          "canonical": "cow",
+          "tier": "Peacock",
+          "aliases": [
+            "cows",
+            "cattle"
+          ],
+          "trivia": "No cow truly climbs, which is exactly why a cow in a tree is comedy gold."
+        },
+        {
+          "canonical_id": "ex_dog",
+          "canonical": "dog",
+          "tier": "Peacock",
+          "aliases": [
+            "dogs",
+            "domestic dog"
+          ],
+          "trivia": "Some determined dogs scramble into low branches after cats."
+        },
+        {
+          "canonical_id": "ex_pig",
+          "canonical": "pig",
+          "tier": "Peacock",
+          "aliases": [
+            "pigs",
+            "wild pig"
+          ],
+          "trivia": "Wild pigs have been photographed balanced in trees to reach acorns."
+        },
+        {
+          "canonical_id": "ex_kangaroo",
+          "canonical": "kangaroo",
+          "tier": "Squirrel",
+          "aliases": [
+            "kangaroos",
+            "tree kangaroo"
+          ],
+          "trivia": "Tree kangaroos in New Guinea leap between branches like furry acrobats."
+        },
+        {
+          "canonical_id": "ex_chicken",
+          "canonical": "chicken",
+          "tier": "Squirrel",
+          "aliases": [
+            "chickens",
+            "hen",
+            "rooster"
+          ],
+          "trivia": "Chickens flap up to roost on branches every evening."
+        },
+        {
+          "canonical_id": "ex_sheep",
+          "canonical": "sheep",
+          "tier": "Squirrel",
+          "aliases": [
+            "flock of sheep",
+            "irish tree sheep"
+          ],
+          "trivia": "Irish sheep have learned to crop leaves from trees standing on their hind legs."
+        },
+        {
+          "canonical_id": "ex_crocodile",
+          "canonical": "crocodile",
+          "tier": "Sloth",
+          "aliases": [
+            "crocodiles",
+            "freshwater crocodile"
+          ],
+          "trivia": "Australian freshwater crocodiles have been spotted lounging in low branches."
+        },
+        {
+          "canonical_id": "ex_alligator",
+          "canonical": "alligator",
+          "tier": "Sloth",
+          "aliases": [
+            "alligators",
+            "american alligator"
+          ],
+          "trivia": "Alligators can climb fences and even short trees using their tails."
+        },
+        {
+          "canonical_id": "ex_porcupine",
+          "canonical": "porcupine",
+          "tier": "Sloth",
+          "aliases": [
+            "porcupines",
+            "north american porcupine"
+          ],
+          "trivia": "A spiky, slow porcupine chomping treetop leaves is an odd sight."
+        },
+        {
+          "canonical_id": "ex_pangolin",
+          "canonical": "pangolin",
+          "tier": "Tarsier",
+          "aliases": [
+            "pangolins",
+            "tree pangolin"
+          ],
+          "trivia": "Armored like a pinecone, pangolins still shimmy up trees for ants."
+        },
+        {
+          "canonical_id": "ex_skunk",
+          "canonical": "skunk",
+          "tier": "Tarsier",
+          "aliases": [
+            "skunks",
+            "striped skunk"
+          ],
+          "trivia": "Skunks are decent climbers and raid nests from branches at night."
+        },
+        {
+          "canonical_id": "ex_snow_leopard",
+          "canonical": "snow leopard",
+          "tier": "Tarsier",
+          "aliases": [
+            "snow leopards"
+          ],
+          "trivia": "Snow leopards climb trees and cliffs in some of the coldest terrain on Earth."
+        },
+        {
+          "canonical_id": "ex_coconut_crab",
+          "canonical": "coconut crab",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "coconut crabs",
+            "robber crab"
+          ],
+          "trivia": "The world's largest land crab hauls itself up palms to crack coconuts."
+        },
+        {
+          "canonical_id": "ex_wolverine",
+          "canonical": "wolverine",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "wolverines",
+            "glutton"
+          ],
+          "trivia": "Wolverines climb trees to stash food and raid bird nests."
+        },
+        {
+          "canonical_id": "ex_mudskipper",
+          "canonical": "mudskipper",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "mudskippers"
+          ],
+          "trivia": "Mudskippers hoist their fish bodies up mangrove roots out of the water."
+        }
+      ],
+      "one_in_a_chamellion": {
+        "canonical_id": "ex_coconut_crab",
+        "canonical": "coconut crab",
+        "rationale": "A giant crab scaling a palm tree is a genuine shock, and almost nobody thinks of it."
+      }
+    },
+    {
+      "prompt_id": "q4-tree-fruits",
+      "question_index": 4,
+      "text": "Name a fruit you could pick from a tree.",
+      "rules": [
+        "One specific fruit per answer.",
+        "The fruit must grow on a woody tree, not on a herb, bush, or vine.",
+        "No prepared or processed foods; the fruit must be pickable in its natural form."
+      ],
+      "tips": [
+        "Start with the fruits in any grocery store produce aisle.",
+        "If you name a very common fruit, expect lots of company.",
+        "Tropical and heirloom orchard fruits make great stealth picks."
+      ],
+      "bracket_rules": "The answer must be a living organism or a part of one, specifically a fruit that grows on a tree.",
+      "exemplars": {
+        "Groundhog": [
+          "apple",
+          "orange",
+          "cherry"
+        ],
+        "Peacock": [
+          "pear",
+          "peach",
+          "plum"
+        ],
+        "Squirrel": [
+          "mango",
+          "lemon",
+          "fig"
+        ],
+        "Sloth": [
+          "apricot",
+          "coconut",
+          "persimmon"
+        ],
+        "Tarsier": [
+          "quince",
+          "guava",
+          "pomegranate"
+        ],
+        "One in a Chamellion": [
+          "durian",
+          "medlar",
+          "loquat"
+        ]
+      },
+      "ladder": [
+        {
+          "canonical_id": "f_apple",
+          "canonical": "apple",
+          "tier": "Groundhog",
+          "aliases": [
+            "apples"
+          ],
+          "trivia": "Apples come from Malus domestica, one of the most widely grown tree fruits on Earth."
+        },
+        {
+          "canonical_id": "f_orange",
+          "canonical": "orange",
+          "tier": "Groundhog",
+          "aliases": [
+            "oranges"
+          ],
+          "trivia": "Oranges grow on evergreen citrus trees and are technically a type of berry called a hesperidium."
+        },
+        {
+          "canonical_id": "f_cherry",
+          "canonical": "cherry",
+          "tier": "Groundhog",
+          "aliases": [
+            "cherries"
+          ],
+          "trivia": "Cherries hang from Prunus trees and a single tree can produce thousands of fruits in a season."
+        },
+        {
+          "canonical_id": "f_pear",
+          "canonical": "pear",
+          "tier": "Peacock",
+          "aliases": [
+            "pears"
+          ],
+          "trivia": "Pears are usually picked unripe because they ripen better off the tree than on it."
+        },
+        {
+          "canonical_id": "f_peach",
+          "canonical": "peach",
+          "tier": "Peacock",
+          "aliases": [
+            "peaches"
+          ],
+          "trivia": "Peaches originated in China and have been cultivated there for over 4,000 years."
+        },
+        {
+          "canonical_id": "f_plum",
+          "canonical": "plum",
+          "tier": "Peacock",
+          "aliases": [
+            "plums"
+          ],
+          "trivia": "Plums grow on Prunus trees and dried plums are what we call prunes."
+        },
+        {
+          "canonical_id": "f_mango",
+          "canonical": "mango",
+          "tier": "Squirrel",
+          "aliases": [
+            "mangoes",
+            "mangos"
+          ],
+          "trivia": "A mango tree can grow over 30 meters tall and still be hand-picked with long poles."
+        },
+        {
+          "canonical_id": "f_lemon",
+          "canonical": "lemon",
+          "tier": "Squirrel",
+          "aliases": [
+            "lemons"
+          ],
+          "trivia": "Lemons are a hybrid citrus fruit, likely a cross between a bitter orange and a citron."
+        },
+        {
+          "canonical_id": "f_fig",
+          "canonical": "fig",
+          "tier": "Squirrel",
+          "aliases": [
+            "figs"
+          ],
+          "trivia": "A fig is not a true fruit but an inverted flower structure called a syconium."
+        },
+        {
+          "canonical_id": "f_apricot",
+          "canonical": "apricot",
+          "tier": "Sloth",
+          "aliases": [
+            "apricots"
+          ],
+          "trivia": "Apricots ripen early in summer, making them one of the first orchard fruits of the season."
+        },
+        {
+          "canonical_id": "f_coconut",
+          "canonical": "coconut",
+          "tier": "Sloth",
+          "aliases": [
+            "coconuts"
+          ],
+          "trivia": "A coconut is a drupe, not a nut, and falls from the coconut palm on its own when ripe."
+        },
+        {
+          "canonical_id": "f_persimmon",
+          "canonical": "persimmon",
+          "tier": "Sloth",
+          "aliases": [
+            "persimmons"
+          ],
+          "trivia": "Unripe astringent persimmons pucker the mouth with tannins that vanish as the fruit softens."
+        },
+        {
+          "canonical_id": "f_quince",
+          "canonical": "quince",
+          "tier": "Tarsier",
+          "aliases": [
+            "quinces"
+          ],
+          "trivia": "Quinces are too hard and tart to eat raw but transform into fragrant pink preserves when cooked."
+        },
+        {
+          "canonical_id": "f_guava",
+          "canonical": "guava",
+          "tier": "Tarsier",
+          "aliases": [
+            "guavas"
+          ],
+          "trivia": "Guava fruits contain several times more vitamin C than an orange by weight."
+        },
+        {
+          "canonical_id": "f_pomegranate",
+          "canonical": "pomegranate",
+          "tier": "Tarsier",
+          "aliases": [
+            "pomegranates"
+          ],
+          "trivia": "A single pomegranate can hold over 1,000 seeds packed inside its leathery rind."
+        },
+        {
+          "canonical_id": "f_durian",
+          "canonical": "durian",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "durians"
+          ],
+          "trivia": "Durians are banned from many hotels and transit systems in Southeast Asia because of their powerful smell."
+        },
+        {
+          "canonical_id": "f_medlar",
+          "canonical": "medlar",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "medlars"
+          ],
+          "trivia": "Medlars must be bletted, softened nearly to decay, before they are palatable enough to eat."
+        },
+        {
+          "canonical_id": "f_loquat",
+          "canonical": "loquat",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "loquats",
+            "japanese plum"
+          ],
+          "trivia": "Loquats ripen in spring rather than summer, making them one of the earliest tree fruits of the year."
+        }
+      ],
+      "one_in_a_chamellion": {
+        "canonical_id": "f_medlar",
+        "canonical": "medlar",
+        "rationale": "A real tree fruit that most players have never heard of, let alone picked, making it a perfect stealth answer."
+      }
+    },
+    {
+      "prompt_id": "q5-tree-escape",
+      "question_index": 5,
+      "text": "Name an animal that uses trees to escape predators.",
+      "rules": [
+        "One specific animal per answer.",
+        "The animal must genuinely use climbing, hiding in, or launching from trees as an escape strategy.",
+        "Mythical creatures do not count."
+      ],
+      "tips": [
+        "Think about prey animals that dash upward when danger appears.",
+        "Some reptiles and amphibians head for the canopy too.",
+        "Even some predators climb trees to escape bigger predators."
+      ],
+      "bracket_rules": "The answer must be a living organism or a part of one.",
+      "exemplars": {
+        "Groundhog": [
+          "cat",
+          "squirrel",
+          "raccoon"
+        ],
+        "Peacock": [
+          "monkey",
+          "opossum",
+          "chipmunk"
+        ],
+        "Squirrel": [
+          "tree frog",
+          "green iguana",
+          "kinkajou"
+        ],
+        "Sloth": [
+          "margay",
+          "leopard",
+          "black bear"
+        ],
+        "Tarsier": [
+          "colugo",
+          "clouded leopard",
+          "tree kangaroo"
+        ],
+        "One in a Chamellion": [
+          "binturong",
+          "slow loris",
+          "flying dragon"
+        ]
+      },
+      "ladder": [
+        {
+          "canonical_id": "q5_cat",
+          "canonical": "cat",
+          "tier": "Groundhog",
+          "aliases": [
+            "cats",
+            "house cat",
+            "domestic cat"
+          ],
+          "trivia": "Cats shoot up the nearest tree the instant a dog gives chase."
+        },
+        {
+          "canonical_id": "q5_squirrel",
+          "canonical": "squirrel",
+          "tier": "Groundhog",
+          "aliases": [
+            "squirrels"
+          ],
+          "trivia": "Squirrels spiral around trunks to keep the tree between themselves and a hawk."
+        },
+        {
+          "canonical_id": "q5_raccoon",
+          "canonical": "raccoon",
+          "tier": "Groundhog",
+          "aliases": [
+            "raccoons"
+          ],
+          "trivia": "Raccoons scramble up trees and out onto thin branches too slight for coyotes."
+        },
+        {
+          "canonical_id": "q5_mouse",
+          "canonical": "mouse",
+          "tier": "Groundhog",
+          "aliases": [
+            "mice"
+          ],
+          "trivia": "Mice bolt up bark furrows where hunting snakes cannot easily follow."
+        },
+        {
+          "canonical_id": "q5_monkey",
+          "canonical": "monkey",
+          "tier": "Peacock",
+          "aliases": [
+            "monkeys"
+          ],
+          "trivia": "Monkeys explode into the canopy, using height and leaps to shake off ground hunters."
+        },
+        {
+          "canonical_id": "q5_opossum",
+          "canonical": "opossum",
+          "tier": "Peacock",
+          "aliases": [
+            "opossums",
+            "possum"
+          ],
+          "trivia": "Opossums climb briskly and may slip into tree hollows to wait out a fox."
+        },
+        {
+          "canonical_id": "q5_chipmunk",
+          "canonical": "chipmunk",
+          "tier": "Peacock",
+          "aliases": [
+            "chipmunks"
+          ],
+          "trivia": "Chipmunks zip straight up a trunk and vanish into a knot hole in seconds."
+        },
+        {
+          "canonical_id": "q5_tree_frog",
+          "canonical": "tree frog",
+          "tier": "Squirrel",
+          "aliases": [
+            "tree frogs"
+          ],
+          "trivia": "Tree frogs leap into the foliage where their green skin makes them nearly invisible."
+        },
+        {
+          "canonical_id": "q5_green_iguana",
+          "canonical": "green iguana",
+          "tier": "Squirrel",
+          "aliases": [
+            "iguanas",
+            "common iguana"
+          ],
+          "trivia": "Green iguanas sprint up trees and can dive from branches into water to flee predators."
+        },
+        {
+          "canonical_id": "q5_kinkajou",
+          "canonical": "kinkajou",
+          "tier": "Squirrel",
+          "aliases": [
+            "kinkajous",
+            "honey bear"
+          ],
+          "trivia": "Kinkajous retreat to the highest canopy where ocelots rarely bother to follow."
+        },
+        {
+          "canonical_id": "q5_margay",
+          "canonical": "margay",
+          "tier": "Sloth",
+          "aliases": [
+            "margays"
+          ],
+          "trivia": "The margay can rotate its ankles to climb straight down a trunk, escaping larger cats head-first."
+        },
+        {
+          "canonical_id": "q5_leopard",
+          "canonical": "leopard",
+          "tier": "Sloth",
+          "aliases": [
+            "leopards",
+            "african leopard"
+          ],
+          "trivia": "Leopards haul kills up trees to escape lions and hyenas that would rob them on the ground."
+        },
+        {
+          "canonical_id": "q5_black_bear",
+          "canonical": "black bear",
+          "tier": "Sloth",
+          "aliases": [
+            "black bears",
+            "american black bear"
+          ],
+          "trivia": "Black bears climb trees readily, a trick that lets them dodge the larger grizzly."
+        },
+        {
+          "canonical_id": "q5_colugo",
+          "canonical": "colugo",
+          "tier": "Tarsier",
+          "aliases": [
+            "colugos",
+            "flying lemur"
+          ],
+          "trivia": "A colugo launches from a treetop and glides up to 70 meters to vanish from a predator's path."
+        },
+        {
+          "canonical_id": "q5_clouded_leopard",
+          "canonical": "clouded leopard",
+          "tier": "Tarsier",
+          "aliases": [
+            "clouded leopards"
+          ],
+          "trivia": "Clouded leopards climb upside down beneath branches, using trees as a refuge from tigers."
+        },
+        {
+          "canonical_id": "q5_tree_kangaroo",
+          "canonical": "tree kangaroo",
+          "tier": "Tarsier",
+          "aliases": [
+            "tree kangaroos"
+          ],
+          "trivia": "Tree kangaroos leap between high branches, using the canopy as their only refuge from dingoes."
+        },
+        {
+          "canonical_id": "q5_binturong",
+          "canonical": "binturong",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "binturongs",
+            "bearcat"
+          ],
+          "trivia": "The binturong escapes upward and defends itself with a smell often compared to buttered popcorn."
+        },
+        {
+          "canonical_id": "q5_slow_loris",
+          "canonical": "slow loris",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "slow lorises"
+          ],
+          "trivia": "When cornered in the canopy, the slow loris freezes and twists its arms like a cobra to frighten attackers."
+        },
+        {
+          "canonical_id": "q5_flying_dragon",
+          "canonical": "flying dragon",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "flying dragons",
+            "draco lizard"
+          ],
+          "trivia": "The flying dragon spreads rib-supported wing flaps and glides between trees to escape canopy snakes."
+        }
+      ],
+      "one_in_a_chamellion": {
+        "canonical_id": "q5_slow_loris",
+        "canonical": "slow loris",
+        "rationale": "Few players know this obscure primate that escapes threats in the trees by mimicking a venomous cobra."
+      }
+    },
+    {
+      "prompt_id": "q6-rainforest-canopy",
+      "question_index": 6,
+      "text": "Name a living thing you would find in a rainforest canopy.",
+      "rules": [
+        "One specific living thing per answer.",
+        "The answer may be an organism or a part of one, such as a fruit, leaf, or flower.",
+        "The thing must plausibly live or grow in the canopy layer of a rainforest."
+      ],
+      "tips": [
+        "Think about animals that spend most of their lives up in the trees.",
+        "Plants that grow on branches count too.",
+        "Parts of organisms, like a fruit or a flower, are fair game."
+      ],
+      "bracket_rules": "The answer must be a living organism or a part of one (fruit, leaf, flower).",
+      "exemplars": {
+        "Groundhog": [
+          "monkey",
+          "parrot",
+          "snake"
+        ],
+        "Peacock": [
+          "sloth",
+          "toucan",
+          "tree frog"
+        ],
+        "Squirrel": [
+          "orchid",
+          "macaw",
+          "fig"
+        ],
+        "Sloth": [
+          "bromeliad",
+          "howler monkey",
+          "iguana"
+        ],
+        "Tarsier": [
+          "kinkajou",
+          "kapok flower",
+          "glass frog"
+        ],
+        "One in a Chamellion": [
+          "binturong",
+          "aye-aye",
+          "durian fruit"
+        ]
+      },
+      "ladder": [
+        {
+          "canonical_id": "canopy_monkey",
+          "canonical": "monkey",
+          "tier": "Groundhog",
+          "aliases": [
+            "monkeys"
+          ],
+          "trivia": "Monkeys are the classic canopy residents of tropical rainforests."
+        },
+        {
+          "canonical_id": "canopy_parrot",
+          "canonical": "parrot",
+          "tier": "Groundhog",
+          "aliases": [
+            "parrots"
+          ],
+          "trivia": "Parrots squawk and nest high among rainforest branches."
+        },
+        {
+          "canonical_id": "canopy_snake",
+          "canonical": "snake",
+          "tier": "Groundhog",
+          "aliases": [
+            "snakes"
+          ],
+          "trivia": "Many rainforest snakes coil along branches in the canopy."
+        },
+        {
+          "canonical_id": "canopy_sloth",
+          "canonical": "sloth",
+          "tier": "Peacock",
+          "aliases": [
+            "sloths"
+          ],
+          "trivia": "Sloths spend nearly their entire lives hanging in the treetops."
+        },
+        {
+          "canonical_id": "canopy_toucan",
+          "canonical": "toucan",
+          "tier": "Peacock",
+          "aliases": [
+            "toucans"
+          ],
+          "trivia": "Toucans use their oversized bills to pluck canopy fruit."
+        },
+        {
+          "canonical_id": "canopy_tree_frog",
+          "canonical": "tree frog",
+          "tier": "Peacock",
+          "aliases": [
+            "tree frogs"
+          ],
+          "trivia": "Tree frogs lay their eggs in pools of water caught in leaves."
+        },
+        {
+          "canonical_id": "canopy_orchid",
+          "canonical": "orchid",
+          "tier": "Squirrel",
+          "aliases": [
+            "orchids"
+          ],
+          "trivia": "Thousands of orchid species bloom directly on rainforest branches."
+        },
+        {
+          "canonical_id": "canopy_macaw",
+          "canonical": "macaw",
+          "tier": "Squirrel",
+          "aliases": [
+            "macaws"
+          ],
+          "trivia": "Macaws flock to clay licks and nest in canopy tree hollows."
+        },
+        {
+          "canonical_id": "canopy_fig",
+          "canonical": "fig",
+          "tier": "Squirrel",
+          "aliases": [
+            "figs",
+            "fig fruit"
+          ],
+          "trivia": "Figs fruit in the canopy and feed more animal species than any other rainforest fruit."
+        },
+        {
+          "canonical_id": "canopy_bromeliad",
+          "canonical": "bromeliad",
+          "tier": "Sloth",
+          "aliases": [
+            "bromeliads"
+          ],
+          "trivia": "Bromeliads form tiny water tanks in the canopy where frogs and insects live."
+        },
+        {
+          "canonical_id": "canopy_howler_monkey",
+          "canonical": "howler monkey",
+          "tier": "Sloth",
+          "aliases": [
+            "howler monkeys",
+            "howler"
+          ],
+          "trivia": "Howler monkey roars can carry five kilometers through the canopy."
+        },
+        {
+          "canonical_id": "canopy_iguana",
+          "canonical": "iguana",
+          "tier": "Sloth",
+          "aliases": [
+            "iguanas",
+            "green iguana"
+          ],
+          "trivia": "Green iguanas bask on high branches and can fall sixty feet unharmed."
+        },
+        {
+          "canonical_id": "canopy_kinkajou",
+          "canonical": "kinkajou",
+          "tier": "Tarsier",
+          "aliases": [
+            "kinkajous"
+          ],
+          "trivia": "Kinkajous roam the canopy at night using a gripping tail as a fifth limb."
+        },
+        {
+          "canonical_id": "canopy_kapok_flower",
+          "canonical": "kapok flower",
+          "tier": "Tarsier",
+          "aliases": [
+            "kapok flowers"
+          ],
+          "trivia": "Kapok trees emerge above the canopy and their flowers open at dusk for bats."
+        },
+        {
+          "canonical_id": "canopy_glass_frog",
+          "canonical": "glass frog",
+          "tier": "Tarsier",
+          "aliases": [
+            "glass frogs"
+          ],
+          "trivia": "Glass frogs guard their see-through eggs on leaves overhanging streams."
+        },
+        {
+          "canonical_id": "canopy_binturong",
+          "canonical": "binturong",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "binturongs"
+          ],
+          "trivia": "Binturongs patrol Asian rainforest canopies and famously smell like popcorn."
+        },
+        {
+          "canonical_id": "canopy_aye_aye",
+          "canonical": "aye-aye",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "aye-ayes"
+          ],
+          "trivia": "The aye-aye taps canopy branches with one long finger to find grubs."
+        },
+        {
+          "canonical_id": "canopy_durian_fruit",
+          "canonical": "durian fruit",
+          "tier": "One in a Chamellion",
+          "aliases": [
+            "durian",
+            "durians"
+          ],
+          "trivia": "Durian fruit grows at the very top of towering rainforest trees and is prized and banned for its stench."
+        }
+      ],
+      "one_in_a_chamellion": {
+        "canonical_id": "canopy_durian_fruit",
+        "canonical": "durian fruit",
+        "rationale": "A real canopy fruit that most players never think of, since it hangs dozens of meters up where only expert climbers harvest it."
+      }
+    }
+  ]
+}
