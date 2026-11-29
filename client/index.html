@@ -4,97 +4,298 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <title>Chamellion</title>
+    <title>Chamellion — Canopy Climb</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <!-- Living vertical world backdrop (altitude-driven lighting & parallax) -->
+    <div id="world-bg" class="world-bg" aria-hidden="true">
+      <div class="sky-layer sky-floor"></div>
+      <div class="sky-layer sky-understory"></div>
+      <div class="sky-layer sky-canopy"></div>
+      <div class="sky-layer sky-emergent"></div>
+      <div class="sky-layer sky-open"></div>
+      <div id="urgency-vignette" class="urgency-vignette"></div>
+
+      <!-- Far parallax: distant ridge, mist, towering silhouettes -->
+      <svg id="parallax-far" class="parallax-layer parallax-far" viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="mistGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#EDF3EA" stop-opacity="0" />
+            <stop offset="1" stop-color="#EDF3EA" stop-opacity="0.16" />
+          </linearGradient>
+        </defs>
+        <!-- Distant giant trunks -->
+        <g opacity="0.18" fill="#13241B">
+          <rect x="90" y="120" width="44" height="1080" rx="12" />
+          <rect x="340" y="60" width="68" height="1140" rx="16" />
+          <rect x="980" y="140" width="52" height="1060" rx="14" />
+          <rect x="1260" y="40" width="76" height="1160" rx="18" />
+        </g>
+        <!-- High clouds (visible near emergent / open sky) -->
+        <g class="sky-clouds" opacity="0.28" fill="#FFFFFF">
+          <ellipse cx="260" cy="180" rx="160" ry="34" />
+          <ellipse cx="340" cy="166" rx="110" ry="28" />
+          <ellipse cx="1120" cy="130" rx="190" ry="38" />
+          <ellipse cx="1020" cy="148" rx="120" ry="26" />
+        </g>
+        <rect x="0" y="760" width="1440" height="440" fill="url(#mistGrad)" />
+      </svg>
+
+      <!-- Mid parallax: dappled sunbeams & mid-story boughs -->
+      <svg id="parallax-mid" class="parallax-layer parallax-mid" viewBox="0 0 1440 1200" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="beamGrad" x1="0.2" y1="0" x2="0.6" y2="1">
+            <stop offset="0" stop-color="#E3C877" stop-opacity="0.22" />
+            <stop offset="1" stop-color="#E3C877" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <polygon points="180,0 380,0 720,1200 420,1200" fill="url(#beamGrad)" />
+        <polygon points="780,0 940,0 1280,1200 1020,1200" fill="url(#beamGrad)" />
+        <!-- Mid-story hanging vines & silhouettes -->
+        <g fill="#1D382B" opacity="0.24">
+          <path d="M0 980 Q320 920 640 990 T1440 960 L1440 1200 L0 1200 Z" />
+          <ellipse cx="180" cy="640" rx="130" ry="44" />
+          <ellipse cx="1290" cy="480" rx="150" ry="52" />
+          <ellipse cx="1140" cy="240" rx="170" ry="56" />
+        </g>
+      </svg>
+
+      <!-- Near parallax: ambient floating pollen/leaves -->
+      <div id="ambient-motes" class="ambient-motes"></div>
+      <div id="crown-flash" class="crown-flash"></div>
+    </div>
+
     <main id="app" class="app">
       <header class="topbar">
-        <h1 class="wordmark">Chamellion</h1>
-        <p id="progress" class="progress" aria-live="polite"></p>
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="13" fill="currentColor" opacity="0.14" />
+            <path
+              d="M21 6.5C15.2 6.5 10.2 9.4 7.8 13.8c-1.4 2.6-1.6 5.4-1.2 8.2 2.8.4 5.6.2 8.2-1.2 4.4-2.4 7.3-7.4 7.3-13.2 0-.6-.5-1.1-1.1-1.1z"
+              fill="currentColor"
+            />
+            <path
+              d="M7 21.5C10.5 18 14.2 14.3 18.5 10"
+              stroke="#F4F7F0"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              fill="none"
+            />
+          </svg>
+          <div class="brand-text">
+            <h1 class="wordmark">Chamellion</h1>
+            <span id="zone-badge" class="zone-badge">Forest Floor</span>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div id="round-dots" class="round-dots" aria-hidden="true"></div>
+          <p id="progress" class="progress" aria-live="polite"></p>
+        </div>
       </header>
 
       <section id="scene" class="scene" hidden>
         <div id="tree-rail" class="tree-rail">
+          <!-- Giant Tree Spine (stretches full height of rail) -->
           <svg class="tree" viewBox="0 0 220 760" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#36281E" />
+                <stop offset="0.45" stop-color="#584436" />
+                <stop offset="0.82" stop-color="#48372B" />
+                <stop offset="1" stop-color="#2F2219" />
+              </linearGradient>
+              <linearGradient id="canopySunGrad" x1="0" y1="0" x2="0.5" y2="1">
+                <stop offset="0" stop-color="#E3C877" stop-opacity="0.34" />
+                <stop offset="1" stop-color="#E3C877" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <!-- Canopy summit glow -->
+            <ellipse cx="112" cy="56" rx="98" ry="52" fill="url(#canopySunGrad)" />
+
+            <!-- Canopy foliage crown -->
             <g class="foliage">
-              <ellipse cx="70" cy="74" rx="62" ry="44" fill="#2E5B45" opacity="0.9" />
-              <ellipse cx="152" cy="62" rx="66" ry="48" fill="#3C6E52" opacity="0.85" />
-              <ellipse cx="110" cy="40" rx="82" ry="42" fill="#4F8266" opacity="0.8" />
-              <ellipse cx="36" cy="116" rx="48" ry="32" fill="#2E5B45" opacity="0.72" />
-              <ellipse cx="186" cy="116" rx="48" ry="32" fill="#2E5B45" opacity="0.72" />
+              <ellipse cx="58" cy="86" rx="54" ry="40" fill="#234836" opacity="0.92" />
+              <ellipse cx="164" cy="74" rx="56" ry="42" fill="#2B5641" opacity="0.9" />
+              <ellipse cx="28" cy="118" rx="38" ry="26" fill="#2E5B45" opacity="0.78" />
+              <ellipse cx="192" cy="114" rx="38" ry="26" fill="#2E5B45" opacity="0.78" />
+              <ellipse cx="110" cy="46" rx="86" ry="44" fill="#3B6D52" opacity="0.94" />
+              <ellipse cx="86" cy="62" rx="52" ry="30" fill="#528668" opacity="0.82" />
+              <ellipse cx="138" cy="54" rx="46" ry="28" fill="#689B7C" opacity="0.72" />
             </g>
 
+            <!-- Buttress roots + giant trunk -->
             <path
               class="trunk"
-              d="M100 744 C104 560 100 360 106 220 C108 150 104 110 110 84 L118 84 C124 110 120 150 122 220 C128 360 124 560 128 744 Z"
-              fill="#4A3A2E"
+              d="M78 752 C92 732 98 690 100 620 C102 470 98 320 105 180 C107 130 105 102 109 80 L120 80 C124 102 122 130 124 180 C131 320 127 470 129 620 C131 690 137 732 151 752 Z"
+              fill="url(#trunkGrad)"
             />
-            <path d="M108 300 C80 280 58 270 38 262" stroke="#4A3A2E" stroke-width="7" fill="none" stroke-linecap="round" />
-            <path d="M116 430 C146 410 168 402 188 394" stroke="#4A3A2E" stroke-width="7" fill="none" stroke-linecap="round" />
 
+            <!-- Bark ridges -->
+            <g stroke="#291D15" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.45">
+              <path d="M108 710 C110 630 107 550 110 470" />
+              <path d="M120 660 C122 580 119 500 121 420" />
+              <path d="M112 390 C114 310 111 230 114 160" />
+              <path d="M119 330 C120 260 118 190 120 130" />
+            </g>
+
+            <!-- Ecological zone boughs -->
+            <path d="M107 210 C80 192 56 184 36 176" stroke="#4A382C" stroke-width="6" fill="none" stroke-linecap="round" />
+            <ellipse cx="38" cy="170" rx="16" ry="8" transform="rotate(-18 38 170)" fill="#528668" opacity="0.9" />
+            <ellipse cx="58" cy="180" rx="13" ry="7" transform="rotate(-10 58 180)" fill="#689B7C" opacity="0.82" />
+
+            <path d="M122 296 C152 276 176 268 196 260" stroke="#4A382C" stroke-width="6" fill="none" stroke-linecap="round" />
+            <ellipse cx="192" cy="254" rx="17" ry="8" transform="rotate(16 192 254)" fill="#3B6D52" opacity="0.9" />
+
+            <path d="M106 392 C76 374 52 366 32 358" stroke="#4A382C" stroke-width="6.5" fill="none" stroke-linecap="round" />
+            <ellipse cx="34" cy="352" rx="18" ry="9" transform="rotate(-18 34 352)" fill="#2E5B45" opacity="0.88" />
+
+            <path d="M124 494 C154 476 178 468 196 460" stroke="#4A382C" stroke-width="6.5" fill="none" stroke-linecap="round" />
+            <ellipse cx="192" cy="454" rx="17" ry="9" transform="rotate(14 192 454)" fill="#2B5641" opacity="0.88" />
+
+            <path d="M104 598 C76 582 54 574 36 566" stroke="#4A382C" stroke-width="7" fill="none" stroke-linecap="round" />
+            <ellipse cx="38" cy="560" rx="18" ry="9" transform="rotate(-15 38 560)" fill="#234836" opacity="0.9" />
+
+            <!-- Forest floor moss & ferns -->
+            <ellipse cx="114" cy="748" rx="64" ry="11" fill="#2B5641" opacity="0.65" />
+            <ellipse cx="114" cy="751" rx="40" ry="7" fill="#3B6D52" opacity="0.75" />
+
+            <!-- Altitude datum markers -->
             <g class="markers">
-              <line x1="132" y1="120" x2="150" y2="120" />
-              <text x="156" y="125">7k</text>
-              <line x1="132" y1="291.4" x2="150" y2="291.4" />
-              <text x="156" y="296.4">5k</text>
-              <line x1="132" y1="462.9" x2="150" y2="462.9" />
-              <text x="156" y="467.9">3k</text>
-              <line x1="132" y1="634.3" x2="150" y2="634.3" />
-              <text x="156" y="639.3">1k</text>
+              <line x1="134" y1="120" x2="152" y2="120" />
+              <text x="158" y="125">7k</text>
+              <line x1="134" y1="291.4" x2="150" y2="291.4" />
+              <text x="158" y="296.4">5k</text>
+              <line x1="134" y1="462.9" x2="150" y2="462.9" />
+              <text x="158" y="467.9">3k</text>
+              <line x1="134" y1="634.3" x2="150" y2="634.3" />
+              <text x="158" y="639.3">1k</text>
             </g>
           </svg>
 
-          <svg id="chameleon" class="chameleon" viewBox="-80 -96 160 96" aria-hidden="true">
+          <!-- Expressive Chameleon (separate, undistorted overlay) -->
+          <svg id="chameleon" class="chameleon" viewBox="-84 -102 168 102" aria-hidden="true">
             <defs>
               <linearGradient id="crownGradient" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#16786B" />
-                <stop offset="0.35" stop-color="#5E7A34" />
-                <stop offset="0.65" stop-color="#B05E27" />
+                <stop offset="0.33" stop-color="#5E7A34" />
+                <stop offset="0.66" stop-color="#B05E27" />
                 <stop offset="1" stop-color="#5B4C96" />
               </linearGradient>
             </defs>
-            <path
-              class="cham-stroke"
-              d="M-48 -40 C-74 -42 -76 -10 -52 -10 C-38 -10 -36 -28 -50 -28 C-60 -28 -60 -18 -52 -18"
-              fill="none"
-              stroke-width="8"
-              stroke-linecap="round"
-            />
-            <path
-              class="cham-fill"
-              d="M-52 -34 C-48 -64 -16 -78 16 -72 C42 -67 50 -50 48 -37 C46 -22 22 -12 -8 -12 C-30 -12 -52 -16 -52 -34 Z"
-            />
-            <path
-              class="cham-stroke"
-              d="M-18 -14 C-24 -4 -16 0 -8 -2 M14 -16 C10 -4 18 0 26 -2"
-              fill="none"
-              stroke-width="7"
-              stroke-linecap="round"
-            />
-            <path
-              class="cham-fill"
-              d="M34 -66 C34 -84 58 -90 70 -78 C78 -70 76 -54 62 -50 C50 -47 34 -54 34 -66 Z"
-            />
-            <path
-              class="cham-stroke"
-              d="M-8 -72 L-2 -84 L4 -72 M8 -70 L14 -82 L20 -70"
-              fill="none"
-              stroke-width="3"
-              stroke-linecap="round"
-            />
-            <circle cx="60" cy="-66" r="9" fill="#EDF3EA" />
-            <circle cx="60" cy="-66" r="3.4" fill="#3A2E26" />
+
+            <!-- Celebration aura ring -->
+            <circle class="cham-aura" cx="8" cy="-48" r="44" fill="none" stroke="#E3C877" stroke-width="3" opacity="0" />
+
+            <g class="cham-rig">
+              <!-- Articulated curled tail -->
+              <g class="cham-tail">
+                <path
+                  class="cham-stroke"
+                  d="M-48 -40 C-74 -42 -77 -10 -52 -10 C-38 -10 -36 -28 -50 -28 C-60 -28 -60 -18 -52 -18"
+                  fill="none"
+                  stroke-width="8"
+                  stroke-linecap="round"
+                />
+              </g>
+
+              <!-- Torso & gripping feet -->
+              <g class="cham-body">
+                <path
+                  class="cham-fill"
+                  d="M-52 -34 C-48 -64 -16 -78 16 -72 C42 -67 50 -50 48 -37 C46 -22 22 -12 -8 -12 C-30 -12 -52 -16 -52 -34 Z"
+                />
+                <!-- Flank spots & stripes -->
+                <path
+                  d="M-24 -58 C-20 -44 -20 -30 -24 -20 M-4 -64 C0 -48 0 -30 -4 -18 M16 -62 C20 -48 20 -32 16 -20"
+                  stroke="#F4F7F0"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                  fill="none"
+                  opacity="0.24"
+                />
+                <circle cx="-14" cy="-42" r="3" fill="#F4F7F0" opacity="0.22" />
+                <circle cx="6" cy="-44" r="3.4" fill="#F4F7F0" opacity="0.22" />
+                <circle cx="24" cy="-42" r="2.8" fill="#F4F7F0" opacity="0.22" />
+                <!-- Legs -->
+                <path
+                  class="cham-stroke"
+                  d="M-18 -14 C-24 -4 -16 0 -8 -2 M14 -16 C10 -4 18 0 26 -2"
+                  fill="none"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                />
+                <!-- Dorsal crest -->
+                <path
+                  class="cham-stroke"
+                  d="M-12 -71 L-6 -83 L0 -71 M4 -70 L10 -82 L16 -70 M20 -68 L26 -79 L32 -66"
+                  fill="none"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+
+              <!-- Expressive head & turret eye -->
+              <g class="cham-head">
+                <path
+                  class="cham-fill"
+                  d="M34 -66 C34 -84 58 -90 70 -78 C78 -70 76 -54 62 -50 C50 -47 34 -54 34 -66 Z"
+                />
+                <!-- Subtle smile/jaw line -->
+                <path
+                  d="M52 -55 C60 -54 67 -56 71 -59"
+                  stroke="#2B211A"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  fill="none"
+                  opacity="0.45"
+                />
+                <!-- Crown crest (visible on One in a Chamellion) -->
+                <path
+                  class="cham-crown-crest"
+                  d="M42 -84 L46 -96 L53 -86 L60 -96 L65 -83 Z"
+                  fill="#E3C877"
+                  stroke="#2B211A"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+                <!-- Turret eye -->
+                <g class="cham-eye">
+                  <circle cx="59" cy="-66" r="9.8" fill="#F4F7F0" />
+                  <g class="cham-pupil">
+                    <circle cx="60" cy="-66" r="4.3" fill="#2B211A" />
+                    <circle cx="61.6" cy="-67.6" r="1.5" fill="#FFFFFF" />
+                  </g>
+                </g>
+              </g>
+            </g>
           </svg>
+
+          <div id="celebration-layer" class="celebration-layer" aria-hidden="true"></div>
+          <div id="altitude-pill" class="altitude-pill" aria-live="polite">0 m</div>
         </div>
 
         <div class="clearing">
-          <div id="countdown" class="countdown" aria-hidden="true" hidden></div>
+          <div id="countdown" class="countdown" aria-hidden="true" hidden>
+            <div class="countdown-ring"></div>
+            <span id="countdown-text" class="countdown-text"></span>
+          </div>
 
           <div id="start-panel" class="start-panel" hidden>
+            <p class="eyebrow">Field-Guide Trivia</p>
             <p class="tagline">Name creatures, plants and trees. The rarer the answer, the higher you climb.</p>
-            <p class="how">Seven questions. One climb.</p>
-            <button id="play" class="primary" type="button">Play</button>
+            <p class="how">Seven prompts · 25 seconds each · Ascend from the forest floor to the open sky at 7,000 m.</p>
+            <div class="tier-preview" aria-label="Rarity tiers from lowest to highest">
+              <span class="tier-chip"><span class="tier-dot" style="--tier: var(--tier-groundhog)"></span>Groundhog 10</span>
+              <span class="tier-chip"><span class="tier-dot" style="--tier: var(--tier-peacock)"></span>Peacock 15</span>
+              <span class="tier-chip"><span class="tier-dot" style="--tier: var(--tier-squirrel)"></span>Squirrel 30</span>
+              <span class="tier-chip"><span class="tier-dot" style="--tier: var(--tier-sloth)"></span>Sloth 60</span>
+              <span class="tier-chip"><span class="tier-dot" style="--tier: var(--tier-tarsier)"></span>Tarsier 85</span>
+              <span class="tier-chip"><span class="tier-dot" style="--tier: var(--tier-crown)"></span>Crown 100</span>
+            </div>
+            <button id="play" class="primary" type="button">Begin the Climb</button>
           </div>
 
           <div id="play-panel" class="play-panel" hidden>
@@ -122,11 +323,16 @@
               <button id="submit" type="submit">Answer</button>
             </form>
 
-            <div id="judging" class="judging" aria-live="polite" hidden>Judging your answer…</div>
+            <div id="judging" class="judging" aria-live="polite" hidden>
+              <span class="judging-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span>Checking the field guide…</span>
+            </div>
 
             <div id="verdict" class="verdict" hidden>
-              <p id="verdict-tier" class="verdict-tier"></p>
-              <p id="verdict-points" class="verdict-points"></p>
+              <div class="verdict-top">
+                <p id="verdict-tier" class="verdict-tier"></p>
+                <span id="verdict-points" class="verdict-points"></span>
+              </div>
               <p id="verdict-desc" class="verdict-desc"></p>
             </div>
 
@@ -139,12 +345,33 @@
 
       <section id="results" class="results" hidden>
         <div class="result-hero">
-          <p id="height" class="height"></p>
-          <p id="band" class="band"></p>
+          <div class="result-hero-top">
+            <div>
+              <p class="eyebrow">Expedition Log · Final Altitude</p>
+              <p id="height" class="height"></p>
+              <p id="band" class="band"></p>
+            </div>
+            <button id="again-top" class="next result-again-top" type="button">Climb Again</button>
+          </div>
+          <div class="result-meter" aria-hidden="true">
+            <div id="result-meter-fill" class="result-meter-fill"></div>
+          </div>
+          <div class="zone-ticks" aria-hidden="true">
+            <span>Floor</span>
+            <span>Understory</span>
+            <span>Canopy</span>
+            <span>Emergent</span>
+            <span>Open Sky</span>
+          </div>
+          <p id="result-sub" class="result-sub"></p>
         </div>
-        <h2 class="roost-title">The Roost</h2>
+
+        <div class="roost-header">
+          <h2 class="roost-title">The Roost</h2>
+          <p class="roost-subtitle">Every specimen discovered on today's climb, ordered by rarity.</p>
+        </div>
         <div id="roost" class="roost"></div>
-        <button id="again" class="next" type="button">Play again</button>
+        <button id="again" class="next" type="button">Climb Again</button>
       </section>
 
       <p id="error" class="error" hidden></p>
