@@ -383,3 +383,37 @@ Changed during the build:
   (both flag settings), and the 3-2-1 → input handoff — all with no console
   errors. The real browser/listen smoke runs externally (sockets are blocked in
   this sandbox).
+
+## Production fix — Clef sees the answer (Muse live verification, 2026-11-29)
+
+**Bug.** Clef decides validity and tier, but the state built for it contained
+only the prompt (text, bracket rules, rules, tips) and the tier exemplars — no
+answer. `buildClefState` did not even accept one, and `live.js` `clef(req)` and
+`pipeline.js` dropped the answer before the call. Consequence on the deployed
+app: validity and tier were per-prompt constants. "tiger" for *Name a creature
+that climbs trees* judged Groundhog/+10; every ladder answer on the plant/fungus
+prompt judged invalid; "binturong" (a crown exemplar) judged Peacock. d3-flash
+and MiniCPM were unaffected — they already receive the answer. The mock gateway
+keys fixtures off `req` and never reads the state string, so the unit suite
+could not see it.
+
+**Fix.**
+- `buildClefState` now takes `normalizedAnswer`, `canonical`, `canonicalId` and
+  emits an `Answer:` line after the rules block and before the exemplars:
+  resolved `Answer: <canonical> (canonical_id: <id>; as answered: <raw>)`, else
+  `Answer: <raw>`. The answer line is part of the never-trimmed block; exemplar
+  trimming (3→2→1→0 per tier) is unchanged, and at `keep = 0` the state is
+  rules + answer line with no exemplar section.
+- `live.js` `clef(req)` forwards `req.normalized_answer`, `req.canonical_id`,
+  `req.canonical` into `buildClefState`.
+- `pipeline.js` adds `canonical` (already in scope in `judgeAnswer`) to the
+  `gateway.clef({...})` request.
+- `judgeVersion` default bumped `judge-1` → `judge-2`. Verdicts cached under the
+  answer-blind judge are poisoned (per-prompt constants stored per canonical and
+  per raw answer), so the bump orphans both judgment caches. `resolutionVersion`
+  is unchanged — resolution was never blind.
+
+**Tests.** `buildClefState` regression tests: resolved and unresolved answer-line
+forms, two different answers to the same prompt produce different states, and
+the answer line survives the tightest token budget (exemplars trimmed to 0).
+No thresholds, pack format, client, or API changed.

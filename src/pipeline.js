@@ -300,6 +300,7 @@ export async function judgeAnswer({ db, config, gateway, pack, prompt, rawAnswer
       question_index: questionIndex,
       schema_version: pack.schema_version,
       canonical_id: canonicalId,
+      canonical,
       normalized_answer: norm,
       prompt,
       exemplars: exemplarsForPrompt(pack, prompt),

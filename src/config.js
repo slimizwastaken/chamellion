@@ -72,7 +72,7 @@ export function loadConfig(env = process.env) {
     generatorPromptVersion: env.GENERATOR_PROMPT_VERSION || "gen-prompt-3.0.0",
     verifierPromptVersion: env.VERIFIER_PROMPT_VERSION || "ver-prompt-2.0.0",
     resolutionVersion: env.RESOLUTION_VERSION || "res-1",
-    judgeVersion: env.JUDGE_VERSION || "judge-1",
+    judgeVersion: env.JUDGE_VERSION || "judge-2",
 
     // Logging
     logStateSizes: bool(env.LOG_STATE_SIZES, true),

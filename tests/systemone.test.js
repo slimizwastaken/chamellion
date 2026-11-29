@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
+  buildClefState,
   d3Questions,
   clefQuestions,
   extractNoul,
@@ -57,6 +58,63 @@ test("clefQuestions builds six tier criteria with null guidance", () => {
   assert.equal(questions.tier.type, "choice");
   assert.deepEqual(Object.keys(questions.tier.criteria), TIERS);
   assert.ok(Object.values(questions.tier.criteria).every((v) => v === null));
+});
+
+const CLEF_PROMPT = {
+  text: "Name a creature that climbs trees.",
+  bracket_rules: "animals only",
+  rules: ["one answer"],
+  tips: ["think small"],
+};
+const CLEF_EXEMPLARS = {
+  Groundhog: ["cow", "pig", "sheep"],
+  Peacock: ["parrot", "peacock", "rooster"],
+  Squirrel: ["gibbon", "squirrel", "monkey"],
+  Sloth: ["sloth", "koala", "loris"],
+  Tarsier: ["tarsier", "aye-aye", "margay"],
+  "One in a Chamellion": ["binturong", "fossa", "kinkajou"],
+};
+
+test("buildClefState includes the resolved answer line", () => {
+  const { state } = buildClefState({
+    prompt: CLEF_PROMPT,
+    exemplars: CLEF_EXEMPLARS,
+    tokenLimit: 32768,
+    normalizedAnswer: "gibon",
+    canonical: "gibbon",
+    canonicalId: "t_gibbon",
+  });
+  assert.match(state, /Answer: gibbon \(canonical_id: t_gibbon; as answered: gibon\)/);
+});
+
+test("buildClefState includes the unresolved answer line", () => {
+  const { state } = buildClefState({
+    prompt: CLEF_PROMPT,
+    exemplars: CLEF_EXEMPLARS,
+    tokenLimit: 32768,
+    normalizedAnswer: "tiger",
+  });
+  assert.match(state, /^Answer: tiger$/m);
+  assert.doesNotMatch(state, /canonical_id:/);
+});
+
+test("two different answers to the same prompt yield different Clef states", () => {
+  const base = { prompt: CLEF_PROMPT, exemplars: CLEF_EXEMPLARS, tokenLimit: 32768 };
+  const tiger = buildClefState({ ...base, normalizedAnswer: "tiger" }).state;
+  const binturong = buildClefState({ ...base, normalizedAnswer: "binturong" }).state;
+  assert.notEqual(tiger, binturong);
+});
+
+test("the answer line survives the tightest token budget (exemplars trimmed to 0)", () => {
+  const { state, exemplars_per_tier } = buildClefState({
+    prompt: CLEF_PROMPT,
+    exemplars: CLEF_EXEMPLARS,
+    tokenLimit: 1,
+    normalizedAnswer: "chaga",
+  });
+  assert.equal(exemplars_per_tier, 0);
+  assert.match(state, /^Answer: chaga$/m);
+  assert.doesNotMatch(state, /Tier exemplars:/);
 });
 
 test("extractor reads the real d3-flash response", () => {

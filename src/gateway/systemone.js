@@ -15,9 +15,19 @@ export function estimateTokens(text) {
   return Math.ceil(String(text).length / 4);
 }
 
-// Build Clef's state. Rules are never trimmed; exemplars are trimmed first
-// (3 -> 2 -> 1 -> 0 per tier) until the state fits the token budget.
-export function buildClefState({ prompt, exemplars, tokenLimit, log }) {
+// Build Clef's state. The prompt rules and the answer line are never trimmed;
+// exemplars are trimmed first (3 -> 2 -> 1 -> 0 per tier) until the state fits
+// the token budget. Clef must see the answer it is judging -- without the
+// answer line validity and tier collapse to per-prompt constants.
+export function buildClefState({
+  prompt,
+  exemplars,
+  tokenLimit,
+  log,
+  normalizedAnswer,
+  canonical,
+  canonicalId,
+}) {
   const rulesBlock = [
     `Prompt: ${prompt.text}`,
     `Bracket rules: ${prompt.bracket_rules}`,
@@ -25,12 +35,21 @@ export function buildClefState({ prompt, exemplars, tokenLimit, log }) {
     `Tips: ${(prompt.tips || []).join(" ")}`,
   ].join("\n");
 
+  const asAnswered = normalizedAnswer == null ? "" : String(normalizedAnswer);
+  const answerLine =
+    canonical && canonicalId
+      ? `Answer: ${canonical} (canonical_id: ${canonicalId}; as answered: ${asAnswered})`
+      : `Answer: ${asAnswered}`;
+
   const tiers = Object.keys(exemplars || {});
   for (let keep = 3; keep >= 0; keep -= 1) {
     const exemplarBlock = tiers
       .map((tier) => `${tier}: ${(exemplars[tier] || []).slice(0, keep).join(", ")}`)
       .join("\n");
-    const state = `${rulesBlock}\n\nTier exemplars:\n${exemplarBlock}`;
+    const state =
+      keep === 0
+        ? `${rulesBlock}\n${answerLine}`
+        : `${rulesBlock}\n${answerLine}\n\nTier exemplars:\n${exemplarBlock}`;
     const tokens = estimateTokens(state);
     if (tokens <= tokenLimit || keep === 0) {
       if (log) log({ stage: "clef", state_tokens: tokens, exemplars_per_tier: keep, token_limit: tokenLimit });
@@ -38,7 +57,8 @@ export function buildClefState({ prompt, exemplars, tokenLimit, log }) {
     }
   }
   // Unreachable, but keeps the contract explicit.
-  return { state: rulesBlock, exemplars_per_tier: 0, state_tokens: estimateTokens(rulesBlock) };
+  const fallback = `${rulesBlock}\n${answerLine}`;
+  return { state: fallback, exemplars_per_tier: 0, state_tokens: estimateTokens(fallback) };
 }
 
 export function buildD3State({ prompt, normalizedAnswer, candidates }) {

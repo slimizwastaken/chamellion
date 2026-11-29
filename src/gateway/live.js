@@ -146,6 +146,9 @@ export function createLiveGateway(config, logger = console) {
       exemplars: req.exemplars,
       tokenLimit: config.stateTokenLimit,
       log: logState,
+      normalizedAnswer: req.normalized_answer,
+      canonical: req.canonical,
+      canonicalId: req.canonical_id,
     });
     const response = await systemOne(state, clefQuestions(), "clef");
 

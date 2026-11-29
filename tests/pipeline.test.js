@@ -128,7 +128,7 @@ test("manual override takes precedence over the judgment cache", async () => {
 test("judge version change invalidates the judgment cache", async () => {
   const c = context();
   await judge(c, "gibbon", "r1");
-  c.config.judgeVersion = "judge-2";
+  c.config.judgeVersion = "judge-3";
   const v = await judge(c, "gibbon", "r2");
   assert.equal(v.calls.d3_flash, 0);
   assert.equal(v.calls.clef, 1);
