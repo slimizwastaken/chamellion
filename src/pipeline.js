@@ -194,13 +194,21 @@ export async function judgeAnswer({ db, config, gateway, pack, prompt, rawAnswer
       candidates,
     });
     if (!d3.relevant) {
-      track();
-      return result("invalid", {
-        resolution_source: "d3_flash",
-        judge_source: "none",
-        calls,
-        message: "Not quite!",
-      });
+      // The relevance gate filters off-topic answers before the pricier
+      // stages; it must never overrule the pack. An answer that exactly
+      // matches a ladder entry is definitionally relevant, so a false
+      // relevance vote on an exact-match ballot falls through to the normal
+      // flow (d3 choice / MiniCPM / Clef) instead of returning invalid.
+      const exactMatch = (candidates || []).find((c) => c.exact);
+      if (!exactMatch) {
+        track();
+        return result("invalid", {
+          resolution_source: "d3_flash",
+          judge_source: "none",
+          calls,
+          message: "Not quite!",
+        });
+      }
     }
     const confidentChoice =
       d3.choice &&

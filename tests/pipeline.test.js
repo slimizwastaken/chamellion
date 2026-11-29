@@ -134,6 +134,40 @@ test("judge version change invalidates the judgment cache", async () => {
   assert.equal(v.calls.clef, 1);
 });
 
+// Force the d3 gate to vote "irrelevant" while keeping its real choice, to
+// reproduce the deployed wobble (relevance false, choice still correct).
+function forceIrrelevant(c) {
+  const realD3 = c.gateway.d3Flash;
+  c.gateway = {
+    ...c.gateway,
+    d3Flash: async (req) => ({ ...(await realD3(req)), relevant: false }),
+  };
+}
+
+test("an exact ladder match survives a false relevance veto and reaches Clef", async () => {
+  const c = context();
+  forceIrrelevant(c);
+  const v = await judge(c, "gibbon");
+  assert.equal(v.disposition, "valid");
+  assert.equal(v.canonical_id, "q0_gibbon");
+  assert.equal(v.tier, "Squirrel");
+  assert.equal(v.judge_source, "clef");
+  assert.equal(v.calls.d3_flash, 1);
+  assert.equal(v.calls.clef, 1);
+});
+
+test("a false relevance veto with no exact match still fails at the gate", async () => {
+  const c = context();
+  forceIrrelevant(c);
+  const v = await judge(c, "submarine");
+  assert.equal(v.disposition, "invalid");
+  assert.equal(v.resolution_source, "d3_flash");
+  assert.equal(v.judge_source, "none");
+  assert.equal(v.calls.d3_flash, 1);
+  assert.equal(v.calls.clef, 0);
+  assert.equal(v.calls.minicpm, 0);
+});
+
 test("computeJudgment rounds down to the lower contested tier", () => {
   const config = { borderlineMargin: 0.15 };
   const judgment = computeJudgment(

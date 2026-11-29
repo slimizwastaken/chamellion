@@ -417,3 +417,27 @@ could not see it.
 forms, two different answers to the same prompt produce different states, and
 the answer line survives the tightest token budget (exemplars trimmed to 0).
 No thresholds, pack format, client, or API changed.
+
+## Production fix — d3 gate never vetoes an exact ladder match (2026-11-29)
+
+**Bug.** Deployed logs showed plant/fungus-prompt answers dying at the
+d3-flash gate with a lone `d3` line and no Clef call — including verbatim
+ladder entries (chaga, mistletoe, ghost orchid; orchid, Rafflesia, moss).
+Replaying the same requests locally gave relevance ≈ 0.96–0.98, so the
+`relevant < 0.5` outcome did not reproduce from request content, but the
+design flaw was real: a relevance wobble could veto an answer that exactly
+matches a ladder entry, and an exact match is definitionally relevant.
+
+**Fix.** In `src/pipeline.js`, when `d3.relevant` is false, the gate now
+checks the fuzzy ballot (`candidates`, already computed) for an exact match
+(`exact: true` from `rankCandidates`). If one exists it falls through to the
+normal flow (d3 choice / MiniCPM / Clef) instead of returning invalid. With
+no exact match the gate behaves exactly as before: invalid,
+`resolution_source: "d3_flash"`, no further calls. Thresholds, choice
+handling, caching, and the Clef answer-in-state fix are untouched.
+
+**Tests.** Mock d3 forced to `relevant: false` with an exact-match ballot →
+the answer resolves to that canonical and the verdict comes from Clef; the
+same veto with no exact match → still invalid at the gate, zero Clef and
+MiniCPM calls. Together with the Clef fix this restores the q1 acceptance
+cases (chaga/moss → valid).
